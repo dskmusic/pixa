@@ -66,6 +66,9 @@ import com.dskmusic.pixa.ui.settings.SettingsScreen
 import com.dskmusic.pixa.ui.social.SocialScreen
 import com.dskmusic.pixa.ui.stitch.StitchScreen
 import com.dskmusic.pixa.ui.tutorial.TutorialScreen
+import com.dskmusic.pixa.ui.mode.ModeChoiceScreen
+import com.dskmusic.pixa.ui.common.LocalSimpleMode
+import androidx.compose.runtime.CompositionLocalProvider
 import com.dskmusic.pixa.ui.theme.PixaTheme
 
 /**
@@ -125,6 +128,7 @@ fun PixaRoot(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    CompositionLocalProvider(LocalSimpleMode provides current.simpleMode) {
     PixaTheme(
         accent = Color(current.accentColor),
         themeMode = current.themeMode,
@@ -150,6 +154,7 @@ fun PixaRoot(
                 )
             }
         }
+    }
     }
 }
 
@@ -223,8 +228,11 @@ private fun PixaNavHost(
     }
 
     // Primer arranque: el tutorial se muestra una vez y se puede saltar (requisito 1).
-    LaunchedEffect(settings.tutorialDone) {
-        if (!settings.tutorialDone) nav.navigateSingle(Routes.TUTORIAL)
+    // Antes del tutorial se elige modo (sencillo/avanzado); una sola comprobacion para que
+    // las dos pantallas no se disputen la navegacion.
+    LaunchedEffect(settings.modeChosen, settings.tutorialDone) {
+        if (!settings.modeChosen) nav.navigateSingle(Routes.MODE_CHOICE)
+        else if (!settings.tutorialDone) nav.navigateSingle(Routes.TUTORIAL)
     }
 
     LaunchedEffect(request) {
@@ -345,6 +353,10 @@ private fun PixaNavHost(
 
         composable(Routes.TRASH) {
             TrashScreen(onBack = { nav.popBackStack() })
+        }
+
+        composable(Routes.MODE_CHOICE) {
+            ModeChoiceScreen(onDone = { nav.popBackStack() })
         }
 
         composable(Routes.TUTORIAL) {

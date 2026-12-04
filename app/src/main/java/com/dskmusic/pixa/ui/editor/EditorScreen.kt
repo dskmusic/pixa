@@ -628,6 +628,10 @@ fun EditorScreen(
                         modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                     )
                 }
+                // Interruptor Sencillo/Avanzado, discreto, arriba a la izquierda del lienzo.
+                if (ui.tool != CanvasTool.AI_MARK) {
+                    ModeSwitchPill(Modifier.align(Alignment.TopStart).padding(8.dp))
+                }
                 // Con el gestor completo de capas abierto (aunque este minimizado) no se muestran
                 // ni las capas rapidas ni el boton de anadir elementos.
                 // Con un panel desplegado tampoco: vuelven al minimizarlo o cerrarlo.
@@ -949,31 +953,6 @@ fun EditorScreen(
 // Barras de herramientas y menu
 // ======================================================================================
 
-/**
- * Paneles de la barra inferior.
- *
- * Texto, forma y QR se insertan ahora desde el "+" junto al gestor rapido de capas;
- * medidas e historial se han quitado (la alineacion vive en el menu de tres puntos y
- * deshacer/rehacer ya estan en la barra superior); exportar e informacion tienen su
- * propio acceso (el icono de descarga y el menu de tres puntos). Repetirlos aqui solo
- * alargaria la barra sin anadir nada que no se pueda hacer ya.
- */
-private val BOTTOM_BAR_PANELS = EditorPanel.entries.filterNot {
-    it == EditorPanel.TEXT || it == EditorPanel.SHAPES || it == EditorPanel.QR ||
-        it == EditorPanel.BUBBLE || it == EditorPanel.GRADIENT ||
-        it == EditorPanel.DRAW || it == EditorPanel.FRAMES ||
-        it == EditorPanel.MEASURE || it == EditorPanel.HISTORY ||
-        it == EditorPanel.EXPORT || it == EditorPanel.IMAGE ||
-        it == EditorPanel.AI // PRUEBA: la IA vive en su propio boton junto al "+"
-}
-
-/**
- * Requisito del usuario: en los botones inferiores "Eliminar fondo" se queda corto a
- * "Fondo" (el titulo largo se queda para la cabecera del panel y el acceso de Home).
- */
-private fun toolBarLabel(panel: EditorPanel): Int =
-    if (panel == EditorPanel.BACKGROUND) R.string.bg_remove_short else panel.titleRes
-
 /** Barra inferior con los paneles. En vertical se desplaza en horizontal. */
 @Composable
 private fun ToolBar(ui: EditorUi, modifier: Modifier = Modifier) {
@@ -997,14 +976,7 @@ private fun ToolBar(ui: EditorUi, modifier: Modifier = Modifier) {
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            BOTTOM_BAR_PANELS.forEach { panel ->
-                ToolButton(
-                    icon = panel.icon,
-                    label = stringResource(toolBarLabel(panel)),
-                    selected = ui.panel == panel,
-                    onClick = { ui.openPanel(panel) },
-                )
-            }
+            BarButtons(ui)
         }
     }
 }
@@ -1020,14 +992,7 @@ private fun ToolColumn(ui: EditorUi, modifier: Modifier = Modifier) {
                 .padding(vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BOTTOM_BAR_PANELS.forEach { panel ->
-                ToolButton(
-                    icon = panel.icon,
-                    label = stringResource(toolBarLabel(panel)),
-                    selected = ui.panel == panel,
-                    onClick = { ui.openPanel(panel) },
-                )
-            }
+            BarButtons(ui)
         }
     }
 }

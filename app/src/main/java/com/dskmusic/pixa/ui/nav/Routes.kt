@@ -11,6 +11,7 @@ object Routes {
     const val ABOUT = "about"
     const val TRASH = "trash"
     const val TUTORIAL = "tutorial"
+    const val MODE_CHOICE = "mode_choice"
     const val NEW_CANVAS = "new_canvas"
     const val EDITOR = "editor"
     const val SOCIAL = "social"

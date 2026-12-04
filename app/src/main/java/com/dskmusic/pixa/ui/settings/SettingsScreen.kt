@@ -124,6 +124,18 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState()),
         ) {
+            // --------------------------------------------------------------------- modo
+            LabeledOptions(
+                label = stringResource(R.string.settings_mode),
+                sublabel = stringResource(R.string.settings_mode_sub),
+                options = listOf(true, false),
+                selected = settings.simpleMode,
+                label2 = { simple ->
+                    stringResource(if (simple) R.string.mode_simple_title else R.string.mode_advanced_title)
+                },
+                onSelect = { simple -> scope.launch { repo.setSimpleMode(simple) } },
+            )
+
             // ------------------------------------------------------------------ aspecto
             SectionTitle(stringResource(R.string.settings_appearance))
 

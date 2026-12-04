@@ -387,13 +387,20 @@ fun SliderRow(
 ) {
     // Compacto (requisito del usuario): etiqueta pequena sobre el slider; valor y reset a su
     // derecha, centrados con el slider (no con la etiqueta).
+    // Doble toque en la etiqueta o en el valor: vuelve al valor original (el del boton de reset).
+    val resetOnDoubleTap = if (defaultValue == null) Modifier else Modifier.pointerInput(defaultValue) {
+        androidx.compose.foundation.gestures.detectTapGestures(onDoubleTap = {
+            onValueChange(defaultValue)
+            onChangeFinished?.invoke()
+        })
+    }
     Column(modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
         Text(
             label,
             style = MaterialTheme.typography.bodySmall,
             maxLines = 1,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 2.dp),
+            modifier = Modifier.padding(top = 2.dp).then(resetOnDoubleTap),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Slider(
@@ -409,7 +416,7 @@ fun SliderRow(
                 valueText,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 6.dp),
+                modifier = Modifier.padding(horizontal = 6.dp).then(resetOnDoubleTap),
             )
             if (defaultValue != null) {
                 IconButton(

@@ -1968,3 +1968,29 @@ home_filter_all|||All|||Todos
 home_filter_landscape|||Landscape|||Horizontal
 home_filter_portrait|||Portrait|||Vertical
 home_filter_square|||Square|||Cuadrado
+mode_title|||How do you want to work?|||¿Cómo quieres trabajar?
+mode_simple_title|||Simple|||Sencillo
+mode_simple_body|||Only the essentials: crop, adjust, filters, text, draw and background. Fewer controls.|||Solo lo esencial: recortar, ajustar, filtros, texto, dibujo y fondo. Menos controles.
+mode_advanced_title|||Advanced|||Avanzado
+mode_advanced_body|||Every tool and every slider, with full control.|||Todas las herramientas y todos los sliders, con control total.
+mode_change_note|||You can change this any time in Settings or from the editor.|||Puedes cambiarlo cuando quieras en Ajustes o desde el editor.
+mode_continue|||Continue|||Continuar
+settings_mode|||Mode|||Modo
+settings_mode_sub|||Simple shows only the essentials. Advanced shows everything.|||Sencillo muestra solo lo esencial. Avanzado lo muestra todo.
+tools_more|||More…|||Más…
+tools_more_title|||More tools|||Más herramientas
+tools_group_fix|||Fix|||Corregir
+tools_group_style|||Style|||Estilo
+tools_group_add|||Add|||Añadir
+tools_group_shape|||Crop and shape|||Recortar y transformar
+tools_group_other|||Other|||Otros
+adjust_more_options|||More options|||Más opciones
+adjust_fewer_options|||Fewer options|||Menos opciones
+fx_fine_tune|||Fine-tune|||Ajustar
+help_short_adjust|||Slide to change the photo and tap the tick to apply. Hold the image to compare.|||Desliza para cambiar la foto y pulsa el visto para aplicar. Mantén pulsada la imagen para comparar.
+help_short_filters|||Tap a look, set its strength and tap the tick.|||Toca un look, ajusta su intensidad y pulsa el visto.
+help_short_effects|||Tap an effect, set its amount and tap the tick.|||Toca un efecto, ajusta la cantidad y pulsa el visto.
+help_short_crop|||Drag the corners of the frame and tap the tick.|||Arrastra las esquinas del marco y pulsa el visto.
+help_short_background|||Remove the background automatically and fix edges with the brushes.|||Quita el fondo automáticamente y retoca los bordes con los pinceles.
+help_short_text|||Type your text, pick a style and drag it into place.|||Escribe tu texto, elige un estilo y arrástralo a su sitio.
+help_short_draw|||Pick a brush and colour, then draw on the photo.|||Elige pincel y color y dibuja sobre la foto.

@@ -63,6 +63,10 @@ data class PixaSettings(
     /** Bloquear la app en vertical (móviles). El default real depende del dispositivo. */
     val lockOrientation: Boolean = true,
     val tutorialDone: Boolean = false,
+    /** Modo sencillo: barra y paneles reducidos a lo esencial. */
+    val simpleMode: Boolean = false,
+    /** El usuario ya eligio modo en la pantalla de primer arranque. */
+    val modeChosen: Boolean = false,
     val hintProjectVsImageShown: Boolean = false,
     /** Paleta global de colores guardados, disponible en todas las herramientas. */
     val palette: List<Int> = emptyList(),

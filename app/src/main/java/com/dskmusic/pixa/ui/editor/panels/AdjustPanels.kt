@@ -210,6 +210,20 @@ fun AdjustPanel(
             }
         }
 
+        // Modo sencillo: tres sliders clave (el boton "Auto" de arriba sigue visible) y "Mas
+        // opciones". Si algun ajuste oculto ya tiene valor, se muestra todo para no dejar
+        // cambios aplicados que no se ven.
+        val simple = com.dskmusic.pixa.ui.common.LocalSimpleMode.current
+        var moreOptions by remember { mutableStateOf(false) }
+        val hiddenChanged = !adj.copy(brightness = 0f, contrast = 0f, saturation = 0f).isIdentity
+        if (simple && !moreOptions && !hiddenChanged) {
+            AdjustSlider(R.string.adjust_brightness, adj.brightness) { change(adj.copy(brightness = it)) }
+            AdjustSlider(R.string.adjust_contrast, adj.contrast) { change(adj.copy(contrast = it)) }
+            AdjustSlider(R.string.adjust_saturation, adj.saturation) { change(adj.copy(saturation = it)) }
+            TextButton(onClick = { moreOptions = true }, modifier = Modifier.padding(start = 8.dp)) {
+                Text(stringResource(R.string.adjust_more_options))
+            }
+        } else {
         AdjustSlider(R.string.adjust_brightness, adj.brightness) { change(adj.copy(brightness = it)) }
         AdjustSlider(R.string.adjust_contrast, adj.contrast) { change(adj.copy(contrast = it)) }
         AdjustSlider(R.string.adjust_exposure, adj.exposure) { change(adj.copy(exposure = it)) }
@@ -243,6 +257,12 @@ fun AdjustPanel(
         }
         AdjustSlider(R.string.adjust_grain, adj.grain, positiveOnly = true) {
             change(adj.copy(grain = it))
+        }
+            if (simple && !hiddenChanged) {
+                TextButton(onClick = { moreOptions = false }, modifier = Modifier.padding(start = 8.dp)) {
+                    Text(stringResource(R.string.adjust_fewer_options))
+                }
+            }
         }
 
         Text(
@@ -537,7 +557,8 @@ fun FilterPanel(
                 )
             }
         }
-        pick?.takeIf { showParams }?.let { chosen ->
+        // Modo sencillo: la intensidad se ve en cuanto se elige un look (sin segundo toque).
+        pick?.takeIf { showParams || com.dskmusic.pixa.ui.common.LocalSimpleMode.current }?.let { chosen ->
             SliderRow(
                 label = stringResource(R.string.label_intensity),
                 value = strength,
@@ -811,7 +832,10 @@ fun EffectPanel(
                 )
             }
         }
-        if (showParams && spec.kind != EffectKind.NONE) {
+        // Modo sencillo: un unico slider de cantidad nada mas elegir el efecto; los parametros
+        // finos (angulo, bandas, semilla, colores) quedan tras "Ajustar".
+        val simpleFx = com.dskmusic.pixa.ui.common.LocalSimpleMode.current
+        if ((showParams || simpleFx) && spec.kind != EffectKind.NONE) {
             SliderRow(
                 label = stringResource(R.string.label_amount),
                 value = spec.amount,
@@ -819,6 +843,11 @@ fun EffectPanel(
                 valueText = formatPercent(spec.amount),
                 defaultValue = 0.5f,
             )
+        }
+        if (simpleFx && spec.kind != EffectKind.NONE) {
+            TextButton(onClick = { showParams = !showParams }, modifier = Modifier.padding(start = 8.dp)) {
+                Text(stringResource(R.string.fx_fine_tune))
+            }
         }
         when (if (showParams) spec.kind else EffectKind.NONE) {
             EffectKind.POSTERIZE -> SliderRow(

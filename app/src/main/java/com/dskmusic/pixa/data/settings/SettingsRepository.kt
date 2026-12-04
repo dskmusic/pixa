@@ -54,6 +54,8 @@ class SettingsRepository(private val context: Context) {
         val PANEL_VIEW_MODE = intPreferencesKey("panel_view_mode")
         val LOCK_ORIENTATION = booleanPreferencesKey("lock_orientation")
         val TUTORIAL_DONE = booleanPreferencesKey("tutorial_done")
+        val SIMPLE_MODE = booleanPreferencesKey("simple_mode")
+        val MODE_CHOSEN = booleanPreferencesKey("mode_chosen")
         val HINT_PROJ_IMG = booleanPreferencesKey("hint_project_vs_image")
         val PALETTE = stringPreferencesKey("palette")
         val RECENT = stringPreferencesKey("recent_colors")
@@ -98,6 +100,8 @@ class SettingsRepository(private val context: Context) {
             // en vertical, tablets libres.
             lockOrientation = this[Keys.LOCK_ORIENTATION] ?: !isTablet(),
             tutorialDone = this[Keys.TUTORIAL_DONE] ?: d.tutorialDone,
+            simpleMode = this[Keys.SIMPLE_MODE] ?: d.simpleMode,
+            modeChosen = this[Keys.MODE_CHOSEN] ?: d.modeChosen,
             hintProjectVsImageShown = this[Keys.HINT_PROJ_IMG] ?: d.hintProjectVsImageShown,
             palette = decodeColors(this[Keys.PALETTE]),
             recentColors = decodeColors(this[Keys.RECENT]),
@@ -143,6 +147,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setPanelViewMode(value: Int) = edit { this[Keys.PANEL_VIEW_MODE] = value.coerceIn(0, 2) }
     suspend fun setLockOrientation(value: Boolean) = edit { this[Keys.LOCK_ORIENTATION] = value }
     suspend fun setTutorialDone(value: Boolean) = edit { this[Keys.TUTORIAL_DONE] = value }
+    suspend fun setSimpleMode(value: Boolean) = edit { this[Keys.SIMPLE_MODE] = value; this[Keys.MODE_CHOSEN] = true }
     suspend fun setHintProjectVsImageShown(value: Boolean) = edit { this[Keys.HINT_PROJ_IMG] = value }
     suspend fun setLastProjectId(id: String?) = edit {
         if (id == null) remove(Keys.LAST_PROJECT) else this[Keys.LAST_PROJECT] = id
@@ -208,6 +213,8 @@ class SettingsRepository(private val context: Context) {
         "refit_on_panel" to current.refitOnPanel.toString(),
         "panel_view_mode" to current.panelViewMode.toString(),
         "lock_orientation" to current.lockOrientation.toString(),
+        "simple_mode" to current.simpleMode.toString(),
+        "mode_chosen" to current.modeChosen.toString(),
         "palette" to encodeColors(current.palette),
         "recent_colors" to encodeColors(current.recentColors),
     )
@@ -242,6 +249,8 @@ class SettingsRepository(private val context: Context) {
         map["refit_on_panel"]?.toBooleanStrictOrNull()?.let { this[Keys.REFIT_ON_PANEL] = it }
         map["panel_view_mode"]?.toIntOrNull()?.let { this[Keys.PANEL_VIEW_MODE] = it.coerceIn(0, 2) }
         map["lock_orientation"]?.toBooleanStrictOrNull()?.let { this[Keys.LOCK_ORIENTATION] = it }
+        map["simple_mode"]?.toBooleanStrictOrNull()?.let { this[Keys.SIMPLE_MODE] = it }
+        map["mode_chosen"]?.toBooleanStrictOrNull()?.let { this[Keys.MODE_CHOSEN] = it }
         map["palette"]?.let { this[Keys.PALETTE] = it }
         map["recent_colors"]?.let { this[Keys.RECENT] = it }
     }

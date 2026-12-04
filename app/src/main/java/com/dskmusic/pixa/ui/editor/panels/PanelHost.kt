@@ -29,6 +29,7 @@ import com.dskmusic.pixa.data.settings.PixaSettings
 import com.dskmusic.pixa.ui.common.MinimizedPanelBar
 import com.dskmusic.pixa.ui.common.SectionTitle
 import com.dskmusic.pixa.ui.editor.EditorPanel
+import com.dskmusic.pixa.ui.editor.shortHelpRes
 import com.dskmusic.pixa.ui.editor.EditorState
 import com.dskmusic.pixa.ui.editor.EditorUi
 import com.dskmusic.pixa.ui.editor.EditorViewModel
@@ -53,6 +54,8 @@ fun PanelHost(
     // Un estado de desplazamiento por panel: al cambiar de panel se empieza arriba, que
     // es lo que se espera, en vez de heredar la posicion del panel anterior.
     val scroll = remember(panel) { ScrollState(0) }
+    val simple = com.dskmusic.pixa.ui.common.LocalSimpleMode.current
+    val helpText = stringResource(if (simple) panel.shortHelpRes ?: panel.helpRes else panel.helpRes)
     val doc = state.doc
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -161,7 +164,7 @@ fun PanelHost(
                 EditorPanel.ADJUST -> AdjustPanel(
                     vm, doc,
                     title = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onMinimize = { ui.panelMinimized = true },
                     minimized = ui.panelMinimized,
@@ -172,7 +175,7 @@ fun PanelHost(
                 EditorPanel.FILTERS -> FilterPanel(
                     vm, doc,
                     title = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onMinimize = { ui.panelMinimized = true },
                     minimized = ui.panelMinimized,
@@ -182,7 +185,7 @@ fun PanelHost(
                 EditorPanel.EFFECTS -> EffectPanel(
                     vm, doc, settings,
                     title = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onMinimize = { ui.panelMinimized = true },
                     minimized = ui.panelMinimized,
@@ -192,7 +195,7 @@ fun PanelHost(
                 EditorPanel.TONE -> TonePanel(
                     vm, doc, settings,
                     title = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onMinimize = { ui.panelMinimized = true },
                     minimized = ui.panelMinimized,
@@ -202,7 +205,7 @@ fun PanelHost(
                 EditorPanel.CROP -> CropPanel(
                     vm, doc, ui,
                     title = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onMinimize = { ui.panelMinimized = true },
                     minimized = ui.panelMinimized,
@@ -234,7 +237,7 @@ fun PanelHost(
             ) {
                 SectionTitle(
                     text = stringResource(panel.titleRes),
-                    help = stringResource(panel.helpRes),
+                    help = helpText,
                     onClose = ui::closePanel,
                     onApply = applyBg,
                     applyEnabled = applyEnabled,

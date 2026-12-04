@@ -20,7 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -116,6 +119,10 @@ fun DrawPanel(vm: EditorViewModel, doc: PixaDocument, ui: EditorUi, settings: Pi
             )
         }
 
+        // Modo sencillo: solo tamano y opacidad; dureza, flujo, suavizado y simetria tras "Mas opciones".
+        val simpleDraw = com.dskmusic.pixa.ui.common.LocalSimpleMode.current
+        var drawMore by remember { mutableStateOf(false) }
+        val showAll = !simpleDraw || drawMore
         if (ui.tool == CanvasTool.PAINT) {
             IntSliderRow(
                 label = stringResource(R.string.label_size),
@@ -125,7 +132,7 @@ fun DrawPanel(vm: EditorViewModel, doc: PixaDocument, ui: EditorUi, settings: Pi
                 range = 1..100,
                 suffix = " px",
             )
-            SliderRow(
+            if (showAll) SliderRow(
                 label = stringResource(R.string.brush_hardness),
                 value = brush.hardness,
                 onValueChange = { ui.brush = brush.copy(hardness = it) },
@@ -139,32 +146,40 @@ fun DrawPanel(vm: EditorViewModel, doc: PixaDocument, ui: EditorUi, settings: Pi
                 valueText = formatPercent(brush.opacity),
                 defaultValue = 1f,
             )
-            SliderRow(
+            if (showAll) SliderRow(
                 label = stringResource(R.string.brush_flow),
                 value = brush.flow,
                 onValueChange = { ui.brush = brush.copy(flow = it) },
                 valueText = formatPercent(brush.flow),
                 defaultValue = 1f,
             )
-            SliderRow(
+            if (showAll) SliderRow(
                 label = stringResource(R.string.brush_smoothing),
                 value = brush.smoothing,
                 onValueChange = { ui.brush = brush.copy(smoothing = it) },
                 valueText = formatPercent(brush.smoothing),
                 defaultValue = 0.5f,
             )
-            Text(
+            if (showAll) Text(
                 stringResource(R.string.brush_symmetry),
                 style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(start = 16.dp, top = 8.dp),
             )
-            OptionRow(
+            if (showAll) OptionRow(
                 options = SymmetryMode.entries,
                 selected = brush.symmetry,
                 onSelect = { ui.brush = brush.copy(symmetry = it) },
                 label = { symmetryNames[it].orEmpty() },
             )
-            if (brush.symmetry == SymmetryMode.RADIAL) {
+            if (simpleDraw) {
+                androidx.compose.material3.TextButton(
+                    onClick = { drawMore = !drawMore },
+                    modifier = Modifier.padding(start = 8.dp),
+                ) {
+                    Text(stringResource(if (drawMore) R.string.adjust_fewer_options else R.string.adjust_more_options))
+                }
+            }
+            if (showAll && brush.symmetry == SymmetryMode.RADIAL) {
                 IntSliderRow(
                     label = stringResource(R.string.symmetry_axes),
                     value = brush.radialSegments,

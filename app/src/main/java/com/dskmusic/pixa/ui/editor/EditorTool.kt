@@ -81,6 +81,25 @@ enum class EditorPanel(
     IMAGE(R.string.image_info, Icons.Filled.Photo, R.string.help_image),
 }
 
+/** Paneles que se ensenan en modo sencillo, en el orden de la barra. */
+val SIMPLE_PANELS = listOf(
+    EditorPanel.CROP, EditorPanel.ADJUST, EditorPanel.FILTERS, EditorPanel.EFFECTS,
+    EditorPanel.BACKGROUND, EditorPanel.TEXT, EditorPanel.DRAW,
+)
+
+/** Ayuda de una frase para el modo sencillo; null = se usa la normal. */
+val EditorPanel.shortHelpRes: Int?
+    get() = when (this) {
+        EditorPanel.ADJUST -> R.string.help_short_adjust
+        EditorPanel.FILTERS -> R.string.help_short_filters
+        EditorPanel.EFFECTS -> R.string.help_short_effects
+        EditorPanel.CROP -> R.string.help_short_crop
+        EditorPanel.BACKGROUND -> R.string.help_short_background
+        EditorPanel.TEXT -> R.string.help_short_text
+        EditorPanel.DRAW -> R.string.help_short_draw
+        else -> null
+    }
+
 /**
  * Que hace un dedo sobre el lienzo.
  *

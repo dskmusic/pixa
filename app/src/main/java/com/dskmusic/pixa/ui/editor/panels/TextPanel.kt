@@ -476,6 +476,16 @@ private fun TextEditor(
             }
         }
 
+        // Modo sencillo: texto, fuente, tamano, color y estilo; interlineado, contornos,
+        // sombra, caja, degradado, textura, forma y arco quedan tras "Mas opciones".
+        val simpleText = com.dskmusic.pixa.ui.common.LocalSimpleMode.current
+        var textMore by remember { mutableStateOf(false) }
+        if (simpleText) {
+            TextButton(onClick = { textMore = !textMore }, modifier = Modifier.padding(start = 8.dp)) {
+                Text(stringResource(if (textMore) R.string.adjust_fewer_options else R.string.adjust_more_options))
+            }
+        }
+        if (!simpleText || textMore) {
         SliderRow(
             label = stringResource(R.string.text_line_height),
             value = spec.lineHeightMul,
@@ -721,6 +731,7 @@ private fun TextEditor(
                     Text(stringResource(R.string.action_remove))
                 }
             }
+        }
         }
     }
 

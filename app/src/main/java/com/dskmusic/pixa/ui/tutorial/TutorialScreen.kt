@@ -74,6 +74,8 @@ private val Pages = listOf(
     TutorialPage(Icons.Filled.PanTool, R.string.tutorial_p16_title, R.string.tutorial_p16_body),
 )
 
+private val SHORT_PAGES = listOf(0, 2, 8, 14)
+
 /**
  * Tutorial de bienvenida (requisito 1).
  *
@@ -84,7 +86,9 @@ private val Pages = listOf(
 fun TutorialScreen(onDone: () -> Unit) {
     val repo = LocalContext.current.pixa.settings
     val scope = rememberCoroutineScope()
-    val pager = rememberPagerState(pageCount = { Pages.size })
+    // Modo sencillo: recorrido corto (bienvenida, gestos, filtros y efectos, guardado).
+    val pages = if (com.dskmusic.pixa.ui.common.LocalSimpleMode.current) SHORT_PAGES.map { Pages[it] } else Pages
+    val pager = rememberPagerState(pageCount = { pages.size })
 
     val finish: () -> Unit = {
         scope.launch { repo.setTutorialDone(true) }
@@ -116,7 +120,7 @@ fun TutorialScreen(onDone: () -> Unit) {
                 .fillMaxWidth()
                 .weight(1f),
         ) { index ->
-            val page = Pages[index]
+            val page = pages[index]
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -152,7 +156,7 @@ fun TutorialScreen(onDone: () -> Unit) {
                 .padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.Center,
         ) {
-            Pages.indices.forEach { index ->
+            pages.indices.forEach { index ->
                 val active = index == pager.currentPage
                 Box(
                     modifier = Modifier
@@ -170,7 +174,7 @@ fun TutorialScreen(onDone: () -> Unit) {
             }
         }
 
-        val last = pager.currentPage == Pages.lastIndex
+        val last = pager.currentPage == pages.lastIndex
         Button(
             onClick = {
                 if (last) {

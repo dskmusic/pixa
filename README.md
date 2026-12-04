@@ -44,6 +44,7 @@
 retouch a photo, cut out the background, build a comic with speech bubbles that point at faces, make a meme,
 put together a collage, stitch screenshots or process fifty photos in one go.
 
+- 🎚️ **Simple or Advanced**: a Simple mode with just the essentials (crop, adjust, filters, effects, text, draw, background) and a guided, lighter interface, or the full toolset. Switch any time from Settings or the editor, or have Pixa ask on launch.
 - ⚡ **Fast and fluid**: gestures preview at lower resolution and snap back to full quality when you let go.
 - 🧩 **Everything stays editable**: text, shapes, QR codes, gradients and bubbles are layers you can reopen any time.
 - 🔒 **Private**: AI runs on your device. No ads, no accounts, no analytics.
@@ -61,6 +62,7 @@ Plus 30 layer styles, 20 frames, 20 text textures, 16 blend modes, 12 meme templ
 
 | | |
 |---|---|
+| **🎚️ Two modes** | **Simple**: a short toolbar, two or three key sliders per panel, one-tap *More options* and a short tour. **Advanced**: everything. Switch from Settings or the editor pill, or choose *Ask on launch*. |
 | **🗂️ Layers** | Image, text, shape, QR, emoji, gradient, solid colour and speech-bubble layers; 16 blend modes, clipping masks, groups, layer styles (shadow, glow, outline) and rasterize. |
 | **🎯 Selection** | Rectangle, ellipse, free and polygonal lasso, **magnetic lasso**, magic wand and colour select; add / subtract / intersect, feather and duplicate to a new layer. |
 | **🎨 Colour & looks** | Curves, levels with histogram, per-colour HSL, 80 filters, importable `.cube` LUTs, 50 effects with live preview and a before/after curtain. |

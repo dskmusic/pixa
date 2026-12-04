@@ -44,6 +44,7 @@
 retocar una foto, quitarle el fondo, montar un cómic con bocadillos que señalan a las caras, crear un meme,
 fabricar un collage, unir capturas o procesar cincuenta fotos de golpe.
 
+- 🎚️ **Sencillo o Avanzado**: un modo Sencillo con lo esencial (recortar, ajustes, filtros, efectos, texto, dibujo y fondo) y una interfaz más ligera y guiada, o todas las herramientas. Cámbialo cuando quieras en Ajustes o en el editor, o haz que Pixa pregunte al abrir.
 - ⚡ **Rápido y fluido**: los gestos se previsualizan a menor resolución y al soltar vuelve la máxima calidad.
 - 🧩 **Todo editable**: texto, formas, QR, degradados y bocadillos son capas que puedes reabrir cuando quieras.
 - 🔒 **Privado**: la IA corre en tu dispositivo. Sin anuncios, sin cuentas, sin analíticas.
@@ -61,6 +62,7 @@ Además: 30 estilos de capa, 20 marcos, 20 texturas de texto, 16 modos de fusió
 
 | | |
 |---|---|
+| **🎚️ Dos modos** | **Sencillo**: barra corta, dos o tres sliders clave por panel, *Más opciones* a un toque y un tour breve. **Avanzado**: todo. Cambia en Ajustes o con la píldora del editor, o elige *Preguntar al abrir*. |
 | **🗂️ Capas** | Capas de imagen, texto, forma, QR, emoji, degradado, color sólido y bocadillo; 16 modos de fusión, máscaras de recorte, grupos, estilos de capa (sombra, resplandor, contorno) y rasterizar. |
 | **🎯 Selección** | Rectángulo, elipse, lazo libre y poligonal, **lazo magnético**, varita mágica y selección por color; añadir / restar / intersecar, calar y duplicar en capa nueva. |
 | **🎨 Color y looks** | Curvas, niveles con histograma, HSL por color, 80 filtros, LUTs `.cube` importables, 50 efectos con vista previa viva y cortina antes/después. |

@@ -67,6 +67,8 @@ data class PixaSettings(
     val simpleMode: Boolean = false,
     /** El usuario ya eligio modo en la pantalla de primer arranque. */
     val modeChosen: Boolean = false,
+    /** Preguntar el modo (pantalla de eleccion) cada vez que se abre la app. */
+    val askMode: Boolean = false,
     val hintProjectVsImageShown: Boolean = false,
     /** Paleta global de colores guardados, disponible en todas las herramientas. */
     val palette: List<Int> = emptyList(),

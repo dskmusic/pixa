@@ -70,6 +70,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -389,7 +390,7 @@ fun SliderRow(
     // derecha, centrados con el slider (no con la etiqueta).
     // Doble toque en la etiqueta o en el valor: vuelve al valor original (el del boton de reset).
     val resetOnDoubleTap = if (defaultValue == null) Modifier else Modifier.pointerInput(defaultValue) {
-        androidx.compose.foundation.gestures.detectTapGestures(onDoubleTap = {
+        detectTapGestures(onDoubleTap = {
             onValueChange(defaultValue)
             onChangeFinished?.invoke()
         })

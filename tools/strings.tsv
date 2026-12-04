@@ -1994,3 +1994,7 @@ help_short_crop|||Drag the corners of the frame and tap the tick.|||Arrastra las
 help_short_background|||Remove the background automatically and fix edges with the brushes.|||Quita el fondo automáticamente y retoca los bordes con los pinceles.
 help_short_text|||Type your text, pick a style and drag it into place.|||Escribe tu texto, elige un estilo y arrástralo a su sitio.
 help_short_draw|||Pick a brush and colour, then draw on the photo.|||Elige pincel y color y dibuja sobre la foto.
+mode_subtitle|||Pixa adapts to you. Pick the experience you prefer.|||Pixa se adapta a ti. Elige la experiencia que prefieras.
+mode_recommended|||Best to start|||Ideal para empezar
+mode_and_more|||and much more|||y mucho más
+mode_ask_title|||Ask on launch|||Preguntar al abrir

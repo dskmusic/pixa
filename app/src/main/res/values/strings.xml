@@ -2053,4 +2053,8 @@
     <string name="help_short_background">Remove the background automatically and fix edges with the brushes.</string>
     <string name="help_short_text">Type your text, pick a style and drag it into place.</string>
     <string name="help_short_draw">Pick a brush and colour, then draw on the photo.</string>
+    <string name="mode_subtitle">Pixa adapts to you. Pick the experience you prefer.</string>
+    <string name="mode_recommended">Best to start</string>
+    <string name="mode_and_more">and much more</string>
+    <string name="mode_ask_title">Ask on launch</string>
 </resources>

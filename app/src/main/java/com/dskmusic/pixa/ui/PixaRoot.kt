@@ -104,25 +104,31 @@ fun PixaRoot(
     // al iniciar (no al guardar), porque es necesario ya al ABRIR una imagen para leer su
     // nombre y ruta reales. Se pide una sola vez por arranque, y al volver (ON_RESUME)
     // se verifica si ya se concedio.
+    // No se pide hasta terminar la configuracion inicial (elegir modo y ver el tutorial): antes,
+    // el permiso saltaba encima de la pantalla de modo.
     var promptedThisLaunch by remember { mutableStateOf(false) }
+    val setupDone = current.modeChosen && current.tutorialDone
+    val setupDoneNow by androidx.compose.runtime.rememberUpdatedState(setupDone)
+    fun promptAllFiles() {
+        if (!promptedThisLaunch && setupDoneNow &&
+            com.dskmusic.pixa.BuildConfig.ALL_FILES_ACCESS &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            !Exporter.canAccessAllFiles()
+        ) {
+            promptedThisLaunch = true
+            context.findActivity()?.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:${context.packageName}"),
+                ),
+            )
+        }
+    }
+    LaunchedEffect(setupDone) { promptAllFiles() }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                if (!promptedThisLaunch &&
-                    com.dskmusic.pixa.BuildConfig.ALL_FILES_ACCESS &&
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                    !Exporter.canAccessAllFiles()
-                ) {
-                    promptedThisLaunch = true
-                    context.findActivity()?.startActivity(
-                        Intent(
-                            Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                            Uri.parse("package:${context.packageName}"),
-                        ),
-                    )
-                }
-            }
+            if (event == Lifecycle.Event.ON_RESUME) promptAllFiles()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -230,6 +236,14 @@ private fun PixaNavHost(
     // Primer arranque: el tutorial se muestra una vez y se puede saltar (requisito 1).
     // Antes del tutorial se elige modo (sencillo/avanzado); una sola comprobacion para que
     // las dos pantallas no se disputen la navegacion.
+    // "Preguntar al abrir": la pantalla de modo sale una vez por arranque (no al cambiar el ajuste).
+    var askedThisLaunch by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (settings.modeChosen && settings.askMode && !askedThisLaunch) {
+            askedThisLaunch = true
+            nav.navigateSingle(Routes.MODE_CHOICE)
+        }
+    }
     LaunchedEffect(settings.modeChosen, settings.tutorialDone) {
         if (!settings.modeChosen) nav.navigateSingle(Routes.MODE_CHOICE)
         else if (!settings.tutorialDone) nav.navigateSingle(Routes.TUTORIAL)
@@ -356,7 +370,11 @@ private fun PixaNavHost(
         }
 
         composable(Routes.MODE_CHOICE) {
-            ModeChoiceScreen(onDone = { nav.popBackStack() })
+            ModeChoiceScreen(
+                initialSimple = if (settings.modeChosen) settings.simpleMode else true,
+                firstRun = !settings.modeChosen,
+                onDone = { nav.popBackStack() },
+            )
         }
 
         composable(Routes.TUTORIAL) {

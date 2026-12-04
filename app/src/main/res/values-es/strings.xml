@@ -2053,4 +2053,8 @@
     <string name="help_short_background">Quita el fondo automáticamente y retoca los bordes con los pinceles.</string>
     <string name="help_short_text">Escribe tu texto, elige un estilo y arrástralo a su sitio.</string>
     <string name="help_short_draw">Elige pincel y color y dibuja sobre la foto.</string>
+    <string name="mode_subtitle">Pixa se adapta a ti. Elige la experiencia que prefieras.</string>
+    <string name="mode_recommended">Ideal para empezar</string>
+    <string name="mode_and_more">y mucho más</string>
+    <string name="mode_ask_title">Preguntar al abrir</string>
 </resources>

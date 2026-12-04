@@ -128,12 +128,28 @@ fun SettingsScreen(
             LabeledOptions(
                 label = stringResource(R.string.settings_mode),
                 sublabel = stringResource(R.string.settings_mode_sub),
-                options = listOf(true, false),
-                selected = settings.simpleMode,
-                label2 = { simple ->
-                    stringResource(if (simple) R.string.mode_simple_title else R.string.mode_advanced_title)
+                // 0 sencillo, 1 avanzado, 2 preguntar al abrir la app.
+                options = listOf(0, 1, 2),
+                selected = if (settings.askMode) 2 else if (settings.simpleMode) 0 else 1,
+                label2 = { option ->
+                    stringResource(
+                        when (option) {
+                            0 -> R.string.mode_simple_title
+                            1 -> R.string.mode_advanced_title
+                            else -> R.string.mode_ask_title
+                        },
+                    )
                 },
-                onSelect = { simple -> scope.launch { repo.setSimpleMode(simple) } },
+                onSelect = { option ->
+                    scope.launch {
+                        if (option == 2) {
+                            repo.setAskMode(true)
+                        } else {
+                            repo.setAskMode(false)
+                            repo.setSimpleMode(option == 0)
+                        }
+                    }
+                },
             )
 
             // ------------------------------------------------------------------ aspecto

@@ -1073,8 +1073,9 @@ object MoreEffects {
         var tries = 0
         while (placed < want && tries < want * 500) {
             tries++
-            val x = rnd.nextInt(w)
-            val y = rnd.nextInt(h)
+            // Fracciones y no nextInt(w): mismas posiciones en la vista previa y en el resultado final.
+            val x = (rnd.nextFloat() * w).toInt().coerceIn(0, w - 1)
+            val y = (rnd.nextFloat() * h).toInt().coerceIn(0, h - 1)
             // Despues de muchos intentos fallidos se admiten zonas menos brillantes: una
             // foto sin luces fuertes aun debe recibir algunos destellos.
             val needed = if (tries > want * 250) 170f else 225f

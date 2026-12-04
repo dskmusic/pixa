@@ -107,6 +107,7 @@ fun PixaRoot(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 if (!promptedThisLaunch &&
+                    com.dskmusic.pixa.BuildConfig.ALL_FILES_ACCESS &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
                     !Exporter.canAccessAllFiles()
                 ) {

@@ -45,21 +45,26 @@ android {
         // MediaPipe y ONNX Runtime traen librerias nativas para las 4 arquitecturas; de
         // uso personal en moviles reales (no emulador), solo hace falta arm64-v8a.
         ndk { abiFilters += "arm64-v8a" }
-        buildConfigField(
-            "String",
-            "PIXABAY_API_KEY",
-            "\"${apiKey("pixabay.apiKey", "PIXA_API_PIXABAY")}\"",
-        )
-        buildConfigField(
-            "String",
-            "KLIPY_API_KEY",
-            "\"${apiKey("klipy.apiKey", "PIXA_API_KLIPY")}\"",
-        )
-        buildConfigField(
-            "String",
-            "GOOGLE_FONTS_API_KEY",
-            "\"${apiKey("googleFonts.apiKey", "PIXA_API_GOOGLEFONTS")}\"",
-        )
+    }
+
+    // Tres versiones que conviven en el mismo movil:
+    //  - full   : la tuya, firmada en local. Paquete com.dskmusic.pixa, acceso total a archivos y TUS claves.
+    //  - github : la que compila la Action y se sube a GitHub. Paquete ...pixa.github, acceso total, SIN claves.
+    //  - play   : la de la Store. Paquete ...pixa.play, SIN acceso total (reemplaza con consentimiento del
+    //             sistema, MediaStore.createWriteRequest) y SIN claves.
+    // Debug anade ademas ".debug". "full" va primero por orden alfabetico: es la variante que Android Studio elige.
+    flavorDimensions += "dist"
+    fun com.android.build.api.dsl.ApplicationProductFlavor.keys(own: Boolean, allFiles: Boolean) {
+        fun k(prop: String, env: String) = if (own) apiKey(prop, env) else ""
+        buildConfigField("String", "PIXABAY_API_KEY", "\"${k("pixabay.apiKey", "PIXA_API_PIXABAY")}\"")
+        buildConfigField("String", "KLIPY_API_KEY", "\"${k("klipy.apiKey", "PIXA_API_KLIPY")}\"")
+        buildConfigField("String", "GOOGLE_FONTS_API_KEY", "\"${k("googleFonts.apiKey", "PIXA_API_GOOGLEFONTS")}\"")
+        buildConfigField("boolean", "ALL_FILES_ACCESS", allFiles.toString())
+    }
+    productFlavors {
+        create("full") { dimension = "dist"; keys(own = true, allFiles = true) }
+        create("github") { dimension = "dist"; applicationIdSuffix = ".github"; keys(own = false, allFiles = true) }
+        create("play") { dimension = "dist"; applicationIdSuffix = ".play"; keys(own = false, allFiles = false) }
     }
 
     signingConfigs {
@@ -101,6 +106,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     packaging {
         // ncnn (modulo ml) y otras bibliotecas traen la misma libc++_shared.
@@ -113,6 +119,17 @@ android {
     }
     androidResources {
         generateLocaleConfig = false
+    }
+}
+
+// El nombre de paquete real (con sufijos de sabor y debug) para los accesos directos del launcher,
+// cuyo XML no admite marcadores: res/xml/shortcuts.xml lo lee de @string/pixa_package.
+androidComponents {
+    onVariants { v ->
+        v.resValues.put(
+            v.makeResValueKey("string", "pixa_package"),
+            com.android.build.api.variant.ResValue(v.applicationId.get(), null),
+        )
     }
 }
 

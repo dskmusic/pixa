@@ -4,7 +4,7 @@
 
 ### Your whole photo studio, in your pocket.
 
-**Layers, selections, text, drawing, retouching, on-device AI, comics, collages, memes and fake social posts.**
+**Layers, selections, text, drawing, retouching, on-device AI, Photoshop (PSD) files, pixel art, comics, collages, memes and fake social posts.**
 **No ads. No accounts. No trackers.**
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
@@ -67,8 +67,10 @@ Plus 30 layer styles, 20 frames, 20 text textures, 16 blend modes, 12 meme templ
 | **🔤 Text** | Google Fonts plus your own, 100 one-tap styles, 20 generated textures, image inside letters, curved text and text on a path. |
 | **🖌️ Draw & retouch** | Brush, pencil, airbrush, symmetry modes, clone stamp, blur/sharpen brushes, red-eye, and automatic face blur for privacy. |
 | **🧠 On-device AI** | Background removal (9 models), tap-to-select, object removal, ×4 upscale, denoise, face restore, colourise, portrait blur, OCR and document scanner. |
-| **🦸 Creators** | Collage & comic maker, memes, fake social posts (X, Instagram, TikTok, WhatsApp…), photo stitching and a background batch editor. |
-| **🛟 Safety net** | Autosave and crash recovery, 30-day trash, saved versions, backups and a full step history. |
+| **🖼️ Photoshop (PSD)** | Open `.psd` files with layers, blend modes, masks and **editable text**; save back to PSD (or *Save as…* anywhere) and send to Photoshop in one tap. |
+| **👾 Pixel Art** | Dedicated editor: layers, animation frames, onion skin, palettes, mirror drawing, import a reference image with resize handles, export PNG, sprite sheet and GIF, with its own project gallery. |
+| **🦸 Creators** | Collage & comic maker, memes, fake social posts (X, Instagram, TikTok, WhatsApp…), shape-cloud word art, photo stitching and a background batch editor. |
+| **🛟 Safety net** | Autosave and crash recovery, 30-day trash, saved versions, full step history and one-file backups of all your projects (photo, Pixel Art and word-art). |
 | **📤 Export** | PNG, JPEG, WEBP and PDF, target file size, EXIF control, selection or layer only, direct printing. |
 
 ## 🧠 On-device AI
@@ -103,8 +105,10 @@ cd Pixa
 3. Press **Run ▶**.
 
 ```bash
-./gradlew :app:assembleDebug     # debug APK (installs as com.dskmusic.pixa.debug)
-./gradlew :app:assembleRelease   # release APK (R8 + resource shrinking)
+./gradlew :app:assembleFullDebug       # debug APK (com.dskmusic.pixa.debug)
+./gradlew :app:assembleFullRelease     # release APK, all-files access (com.dskmusic.pixa)
+./gradlew :app:assembleGithubRelease   # the GitHub build (com.dskmusic.pixa.github, no API keys)
+./gradlew :app:bundlePlayRelease       # Play Store AAB (com.dskmusic.pixa.play, no all-files access, no API keys)
 ```
 
 ### 🔑 API keys (optional)
@@ -137,8 +141,7 @@ Architecture and project structure (Spanish): [`docs/ARQUITECTURA.md`](docs/ARQU
 
 ## 🔒 Privacy
 
-The only permission is `POST_NOTIFICATIONS` (batch progress). No camera or storage permissions: it uses the system photo picker and
-the Storage Access Framework. The network is used only for Google Fonts, optional AI-model downloads and the stock/sticker search you start.
+Permissions: `POST_NOTIFICATIONS` (batch progress) and `INTERNET`. The GitHub/debug build also holds all-files access so *Replace original* works without asking each time; the Play Store build does not and asks the system for consent instead. Otherwise it uses the system photo picker and the Storage Access Framework. The network is used only for Google Fonts, optional AI-model downloads and the stock/sticker search you start.
 
 ## 📄 License
 

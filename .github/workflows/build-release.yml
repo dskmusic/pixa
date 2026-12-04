@@ -62,11 +62,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease -PversionName=${{ steps.ver.outputs.name }} --no-daemon
+        run: ./gradlew :app:assembleGithubRelease -PversionName=${{ steps.ver.outputs.name }} --no-daemon
 
       - name: Preparar el APK (nombre fijo)
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -n 1)
           cp "$APK" Pixa.apk
           ls -lh Pixa.apk
 

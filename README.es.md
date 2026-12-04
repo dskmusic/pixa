@@ -4,7 +4,7 @@
 
 ### Tu estudio de edición completo, en el bolsillo.
 
-**Capas, selección, texto, dibujo, retoque, IA en tu móvil, cómics, collages, memes y posts de mentira para redes.**
+**Capas, selección, texto, dibujo, retoque, IA en tu móvil, archivos de Photoshop (PSD), pixel art, cómics, collages, memes y posts de mentira para redes.**
 **Sin anuncios. Sin cuentas. Sin rastreadores.**
 
 [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md)
@@ -67,8 +67,10 @@ Además: 30 estilos de capa, 20 marcos, 20 texturas de texto, 16 modos de fusió
 | **🔤 Texto** | Google Fonts y las tuyas, 100 estilos de un toque, 20 texturas generadas, imagen dentro de las letras, texto curvado y sobre trayecto. |
 | **🖌️ Dibujo y retoque** | Pincel, lápiz, aerógrafo, simetría, tampón de clonar, pinceles de desenfoque y enfoque, ojos rojos y desenfoque automático de caras para tu privacidad. |
 | **🧠 IA en el móvil** | Quitar fondo (9 modelos), seleccionar por toque, eliminar objetos, ampliar ×4, quitar ruido, mejorar caras, colorear, desenfoque de retrato, OCR y escáner de documentos. |
-| **🦸 Creadores** | Collage y cómic, memes, posts de mentira (X, Instagram, TikTok, WhatsApp…), unir fotos y editor por lotes en segundo plano. |
-| **🛟 Red de seguridad** | Autoguardado y recuperación tras un cierre, papelera de 30 días, versiones guardadas, copias de seguridad e historial completo. |
+| **🖼️ Photoshop (PSD)** | Abre archivos `.psd` con capas, modos de fusión, máscaras y **texto editable**; guarda de vuelta en PSD (o *Guardar como…* donde quieras) y envía a Photoshop de un toque. |
+| **👾 Pixel Art** | Editor propio: capas, fotogramas de animación, papel cebolla, paletas, dibujo con espejo, importar imagen de referencia con tiradores, exportar PNG, hoja de sprites y GIF, con su galería de proyectos. |
+| **🦸 Creadores** | Collage y cómic, memes, posts de mentira (X, Instagram, TikTok, WhatsApp…), nube de formas con texto, unir fotos y editor por lotes en segundo plano. |
+| **🛟 Red de seguridad** | Autoguardado y recuperación tras un cierre, papelera de 30 días, versiones guardadas, historial completo y copia de seguridad en un solo archivo de todos tus proyectos (foto, Pixel Art y nube de formas). |
 | **📤 Exportar** | PNG, JPEG, WEBP y PDF, tamaño objetivo, control de EXIF, solo la selección o la capa, impresión directa. |
 
 ## 🧠 IA en tu dispositivo
@@ -103,8 +105,10 @@ cd Pixa
 3. Pulsa **Run ▶**.
 
 ```bash
-./gradlew :app:assembleDebug     # APK de depuración (se instala como com.dskmusic.pixa.debug)
-./gradlew :app:assembleRelease   # APK de release (R8 + recorte de recursos)
+./gradlew :app:assembleFullDebug       # APK de depuración (com.dskmusic.pixa.debug)
+./gradlew :app:assembleFullRelease     # APK de release, acceso total a archivos (com.dskmusic.pixa)
+./gradlew :app:assembleGithubRelease   # la versión de GitHub (com.dskmusic.pixa.github, sin claves de API)
+./gradlew :app:bundlePlayRelease       # AAB para Play Store (com.dskmusic.pixa.play, sin acceso total ni claves)
 ```
 
 ### 🔑 Claves de API (opcionales)
@@ -137,8 +141,7 @@ Arquitectura y estructura del proyecto: [`docs/ARQUITECTURA.md`](docs/ARQUITECTU
 
 ## 🔒 Privacidad
 
-El único permiso es `POST_NOTIFICATIONS` (progreso del editor por lotes). Sin permisos de cámara ni almacenamiento: usa el selector de fotos del sistema y
-el Storage Access Framework. La red solo se usa para Google Fonts, la descarga opcional de modelos de IA y la búsqueda de stock o stickers que tú inicias.
+Permisos: `POST_NOTIFICATIONS` (progreso por lotes) e `INTERNET`. La compilación de GitHub/debug incluye además acceso a todos los archivos para que *Reemplazar original* no pregunte cada vez; la de Play Store no lo lleva y pide consentimiento al sistema. Por lo demás usa el selector de fotos del sistema y el Storage Access Framework. La red solo se usa para Google Fonts, la descarga opcional de modelos de IA y la búsqueda de stock o stickers que tú inicias.
 
 ## 📄 Licencia
 

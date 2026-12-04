@@ -73,8 +73,11 @@ fun EditorViewModel.applyToRasterLayer(
     @StringRes labelRes: Int,
     op: (PixaLayer, Bitmap) -> Bitmap,
 ) {
-    val layer = pixelTargetOrAsk() ?: return
+    // Si hay una vista previa en pantalla se mantiene hasta que el resultado final esta listo
+    // (commit la retira): quitarla antes ensenaba un instante la imagen original, un parpadeo.
+    val layer = pixelTargetOrAsk() ?: run { cancelPreview(); return }
     val src = bitmapOf(layer) ?: run {
+        cancelPreview()
         post(R.string.layer_pick_raster)
         return
     }
@@ -84,6 +87,7 @@ fun EditorViewModel.applyToRasterLayer(
             runCatching { op(layer, src) }.getOrNull()
         }
         if (out == null) {
+            cancelPreview()
             idle()
             post(R.string.error_generic)
             return@launch
@@ -242,7 +246,8 @@ class LivePreview internal constructor(
     fun apply(@StringRes labelRes: Int, op: (Bitmap) -> Bitmap) {
         stopWorker()
         vm.pendingApply = null
-        vm.cancelPreview()
+        // La vista previa sigue en pantalla mientras se calcula a resolucion completa; el
+        // propio commit del resultado la sustituye sin pasar por la imagen original.
         vm.applyToRaster(labelRes) { op(it) }
     }
 

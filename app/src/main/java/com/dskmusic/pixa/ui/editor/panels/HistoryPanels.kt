@@ -194,6 +194,13 @@ fun ExportPanel(vm: EditorViewModel, state: EditorState) {
         if (granted) runExport(replace = true) else replaceOriginal = false
     }
 
+    // Sabor Play (sin acceso total): consentimiento puntual del sistema para sobrescribir la foto.
+    val writeRequestLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) runExport(replace = true) else replaceOriginal = false
+    }
+
     // true mientras se espera a que el usuario conceda el acceso total en Ajustes, para
     // reintentar la escritura al volver.
     var waitingForPermission by remember { mutableStateOf(false) }
@@ -230,6 +237,22 @@ fun ExportPanel(vm: EditorViewModel, state: EditorState) {
         // escribe directo, sin consentimiento puntual.
         if (Exporter.canAccessAllFiles()) {
             runExport(replace = true)
+            return
+        }
+
+        if (!com.dskmusic.pixa.BuildConfig.ALL_FILES_ACCESS && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val media = Exporter.resolveMediaUri(context, state.sourceUri!!)
+            val sender = media?.let {
+                runCatching {
+                    android.provider.MediaStore.createWriteRequest(context.contentResolver, listOf(it)).intentSender
+                }.getOrNull()
+            }
+            if (sender == null) {
+                replaceOriginal = false
+                vm.post(R.string.export_failed)
+            } else {
+                writeRequestLauncher.launch(androidx.activity.result.IntentSenderRequest.Builder(sender).build())
+            }
             return
         }
 

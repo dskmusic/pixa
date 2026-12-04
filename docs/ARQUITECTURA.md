@@ -34,7 +34,7 @@ Desde la línea de órdenes (opcional, el wrapper ya está incluido):
 
 ```bash
 ./gradlew :app:assembleDebug      # APK de depuración
-./gradlew :app:assembleRelease    # APK de lanzamiento (R8 + shrink de recursos)
+./gradlew :app:assembleFullRelease  # APK de lanzamiento propio (también assembleGithubRelease y bundlePlayRelease)
 ./gradlew :app:bundleRelease      # AAB para Play
 ```
 

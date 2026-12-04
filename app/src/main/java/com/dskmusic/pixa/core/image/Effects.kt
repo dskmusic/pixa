@@ -191,11 +191,13 @@ object Effects {
         val maxShift = (w * 0.12f * k)
 
         repeat(bands) {
-            val bandTop = rnd.nextInt(h)
-            val bandHeight = 2 + rnd.nextInt(max(2, (h * 0.06f).toInt()))
+            // Todo se sortea en fracciones de la imagen (no con nextInt(h)): asi la vista previa
+            // reducida y el resultado a tamano completo colocan las bandas en el mismo sitio.
+            val bandTop = (rnd.nextFloat() * h).toInt().coerceIn(0, h - 1)
+            val bandHeight = max(1, (h * (0.0025f + rnd.nextFloat() * 0.06f)).roundToInt())
             val shift = ((rnd.nextFloat() - 0.5f) * 2f * maxShift).roundToInt()
             // En una banda de cada tres se separan los canales, que es lo que da el color.
-            val splitChannels = rnd.nextInt(3) == 0
+            val splitChannels = rnd.nextFloat() < 1f / 3f
             val chShift = if (splitChannels) (maxShift * 0.35f).roundToInt().coerceAtLeast(1) else 0
 
             for (y in bandTop until min(h, bandTop + bandHeight)) {
@@ -441,6 +443,9 @@ object Effects {
         src.getPixels(inPx, 0, w, 0, 0, w, h)
         val outPx = IntArray(w * h)
         val rnd = java.util.Random(seed)
+        // El grano tiene su propio generador: consume un numero distinto de valores segun la
+        // resolucion, y si compartiera el de las bandas las lineas de barrido cambiarian de sitio.
+        val noiseRnd = java.util.Random(seed xor 0x7E1E5L)
 
         // Sangrado de color: rojo y azul desplazados un poco en direcciones opuestas.
         val bleed = (w * 0.012f * k).roundToInt()
@@ -461,8 +466,8 @@ object Effects {
         val bands = bandCount.coerceIn(1, 40)
         val maxShift = w * 0.22f * k
         repeat(bands) {
-            val bandTop = rnd.nextInt(h)
-            val bandHeight = 1 + rnd.nextInt(max(2, (h * 0.03f).toInt()))
+            val bandTop = (rnd.nextFloat() * h).toInt().coerceIn(0, h - 1)
+            val bandHeight = max(1, (h * (0.0015f + rnd.nextFloat() * 0.03f)).roundToInt())
             val shift = ((rnd.nextFloat() - 0.5f) * 2f * maxShift).roundToInt()
             for (y in bandTop until min(h, bandTop + bandHeight)) {
                 val row = y * w
@@ -473,12 +478,15 @@ object Effects {
             }
         }
 
+        // Lineas de barrido: se sortean antes del grano para que no dependan del tamano.
+        val scanRows = IntArray(2) { if (rnd.nextFloat() < k) (rnd.nextFloat() * h).toInt().coerceIn(0, h - 1) else -1 }
+
         // Grano de estatica: un ruido de brillo aleatorio por pixel.
         val noise = (55 * k).roundToInt()
         if (noise > 0) {
             for (i in outPx.indices) {
                 val p = outPx[i]
-                val n = rnd.nextInt(noise * 2 + 1) - noise
+                val n = noiseRnd.nextInt(noise * 2 + 1) - noise
                 val r = ((p ushr 16 and 0xFF) + n).coerceIn(0, 255)
                 val g = ((p ushr 8 and 0xFF) + n).coerceIn(0, 255)
                 val b = ((p and 0xFF) + n).coerceIn(0, 255)
@@ -487,9 +495,9 @@ object Effects {
         }
 
         // Un par de lineas de barrido brillantes, no siempre las dos.
-        repeat(2) {
-            if (rnd.nextFloat() < k) {
-                val row = rnd.nextInt(h) * w
+        for (scanRow in scanRows) {
+            if (scanRow >= 0) {
+                val row = scanRow * w
                 for (x in 0 until w) {
                     val p = outPx[row + x]
                     val r = ((p ushr 16 and 0xFF) + 90).coerceAtMost(255)

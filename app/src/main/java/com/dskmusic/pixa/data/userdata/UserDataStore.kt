@@ -5,7 +5,11 @@ import android.net.Uri
 import com.dskmusic.pixa.core.model.AdjustPreset
 import com.dskmusic.pixa.core.model.FontRef
 import com.dskmusic.pixa.core.model.WatermarkSpec
+import com.dskmusic.pixa.core.pixel.PixelStore
 import com.dskmusic.pixa.core.project.PixaFile
+import com.dskmusic.pixa.core.project.ProjectStore
+import com.dskmusic.pixa.core.project.RecentsStore
+import com.dskmusic.pixa.core.wordart.WordArtProjects
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -232,6 +236,17 @@ class UserDataStore(private val context: Context) {
                         zip.closeEntry()
                     }
                 }
+
+            // Proyectos de Pixel Art y de Nube de formas (ocupan poco): carpetas enteras.
+            BACKUP_PROJECT_PATHS.forEach { path ->
+                val base = File(context.filesDir, path)
+                base.walkTopDown().filter { it.isFile && !it.name.endsWith(".tmp") }.forEach { file ->
+                    val rel = file.relativeTo(context.filesDir).invariantSeparatorsPath
+                    zip.putNextEntry(ZipEntry(rel))
+                    file.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
         }
         out
     }
@@ -242,6 +257,8 @@ class UserDataStore(private val context: Context) {
      */
     suspend fun importBackup(uri: Uri): Map<String, String> = withContext(Dispatchers.IO) {
         val settings = mutableMapOf<String, String>()
+        // Indices y paletas se fusionan con los actuales al final, no se sobrescriben.
+        val indexes = mutableMapOf<String, String>()
         val input = context.contentResolver.openInputStream(uri)
             ?: throw IllegalStateException("No se pudo abrir la copia de seguridad")
         ZipInputStream(BufferedInputStream(input)).use { zip ->
@@ -261,6 +278,7 @@ class UserDataStore(private val context: Context) {
                             PixaFile.json.decodeFromString(UserData.serializer(), text)
                         }.getOrNull()?.let { write(it) }
                     }
+                    isProjectEntry(name) -> restoreProjectEntry(name, zip, indexes)
                     else -> {
                         // Nombre saneado: un zip manipulado podria intentar salir del
                         // directorio con ../ y escribir en cualquier sitio.
@@ -279,13 +297,44 @@ class UserDataStore(private val context: Context) {
                 zip.closeEntry()
             }
         }
+        indexes["projects/index.json"]?.let { ProjectStore(context).mergeIndexJson(it) }
+        indexes["recents/index.json"]?.let { RecentsStore(context).mergeIndexJson(it) }
+        indexes["pixel/index.json"]?.let { PixelStore(context.filesDir).mergeIndexJson(it) }
+        indexes["pixel/palettes.json"]?.let { PixelStore(context.filesDir).mergePalettesJson(it) }
+        indexes["wordart/projects/index.json"]?.let { WordArtProjects(context.filesDir).mergeIndexJson(it) }
         refresh()
         settings
+    }
+
+    private fun isProjectEntry(name: String): Boolean =
+        BACKUP_PROJECT_PATHS.any { name.startsWith(it) || name == it.trimEnd('/') }
+
+    /**
+     * Escribe un archivo de proyecto del zip dentro de filesDir. Se comprueba que la ruta
+     * resuelta no se salga de filesDir (un zip manipulado podria usar ../). Los indices se
+     * guardan aparte para fusionarlos.
+     */
+    private fun restoreProjectEntry(name: String, zip: ZipInputStream, indexes: MutableMap<String, String>) {
+        if (name in MERGED_FILES) {
+            indexes[name] = zip.readBytes().toString(Charsets.UTF_8)
+            return
+        }
+        val base = context.filesDir.canonicalFile
+        val target = File(base, name).canonicalFile
+        if (!target.path.startsWith(base.path + File.separator)) return
+        target.parentFile?.mkdirs()
+        target.outputStream().use { zip.copyTo(it) }
     }
 
     companion object {
         /** Serializador del mapa de ajustes de la copia de seguridad. */
         private val STRING_MAP = MapSerializer(String.serializer(), String.serializer())
+
+        /** Carpetas de filesDir que entran en la copia (proyectos de Pixel Art y Nube de formas). */
+        private val BACKUP_PROJECT_PATHS = listOf(
+            "projects/", "recents/", "pixel/", "wordart/projects/", "wordart/shapes/", "wordart/bg/", "wordart/presets.json",
+        )
+        private val MERGED_FILES = setOf("projects/index.json", "recents/index.json", "pixel/index.json", "pixel/palettes.json", "wordart/projects/index.json")
 
         const val BACKUP_EXTENSION = "pixabak"
         private const val ENTRY_SETTINGS = "settings.json"

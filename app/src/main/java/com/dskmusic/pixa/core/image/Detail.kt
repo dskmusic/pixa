@@ -160,7 +160,9 @@ object Detail {
         if (k == 0f) return BitmapUtils.mutableCopy(src)
         val w = src.width
         val h = src.height
-        val scale = max(1f, max(w, h) / 2000f)
+        // Relativo al lado mayor, sin minimo: con max(1, ...) la vista previa reducida usaba un
+        // radio proporcionalmente mayor que el de la imagen completa.
+        val scale = max(w, h) / 1080f
         val blurred = Blur.blur(src, (1f + 2f * k) * scale)
         val a = IntArray(w * h)
         val b = IntArray(w * h)

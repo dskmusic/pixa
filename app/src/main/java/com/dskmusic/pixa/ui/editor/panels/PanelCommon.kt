@@ -313,7 +313,10 @@ fun rememberLivePreview(vm: EditorViewModel, proxyBudget: Int = PROXY_BUDGET_KPX
                 store = store,
                 layer = layer,
                 source = source,
-                proxy = BitmapUtils.thumbnail(source, proxyBudget),
+                // proxyBudget son kilopixeles, pero thumbnail() pide el lado mayor en px: antes
+                // se pasaba 600 tal cual y la copia salia de 600 px de lado, no de 600 kpx, asi
+                // que en fotos grandes la vista previa diferia del resultado final.
+                proxy = BitmapUtils.thumbnail(source, proxySide(source, proxyBudget)),
                 previewId = PixaLayer.newId(),
             )
         }
@@ -488,4 +491,11 @@ fun CompareControls(vm: EditorViewModel, enabled: Boolean) {
             defaultValue = 0.5f,
         )
     }
+}
+
+/** Lado mayor (px) de una copia de [src] con unos [kpx] kilopixeles, sin pasar de su tamano. */
+private fun proxySide(src: Bitmap, kpx: Int): Int {
+    val longest = maxOf(src.width, src.height)
+    val shortest = minOf(src.width, src.height).coerceAtLeast(1)
+    return kotlin.math.sqrt(kpx * 1000.0 * longest / shortest).toInt().coerceIn(64, longest)
 }

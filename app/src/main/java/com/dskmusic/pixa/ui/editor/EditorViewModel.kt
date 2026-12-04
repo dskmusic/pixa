@@ -29,6 +29,8 @@ import com.dskmusic.pixa.core.model.LayerGroup
 import com.dskmusic.pixa.core.model.LayerStyle
 import com.dskmusic.pixa.core.model.PixaBlend
 import com.dskmusic.pixa.core.model.PixaDocument
+import com.dskmusic.pixa.core.project.PsdReader
+import com.dskmusic.pixa.core.project.PsdWriter
 import com.dskmusic.pixa.core.model.PixaLayer
 import com.dskmusic.pixa.core.model.Xf
 import com.dskmusic.pixa.core.project.ProjectEntry
@@ -282,9 +284,15 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     fun startFromUri(uri: Uri, openPanel: EditorPanel? = null) {
         busy(R.string.label_loading)
         viewModelScope.launch {
-            val resolved = withContext(Dispatchers.IO) {
+            val resolved = withContext<Pair<String, Any>?>(Dispatchers.IO) {
                 // Nombre del archivo original y bitmap, todo en el hilo de I/O.
                 val name = displayNameFor(uri)
+                // Photoshop: se abre con sus capas en vez de como una sola imagen.
+                if (PsdReader.isPsd(getApplication(), uri)) {
+                    val doc = runCatching { PsdReader.load(getApplication(), uri, bitmaps, maxResolution) }
+                        .onFailure { Log.e("PixaPsd", "PSD", it) }.getOrNull()
+                    return@withContext doc?.let { name to it }
+                }
                 val bitmap = runCatching { BitmapUtils.decodeUri(getApplication(), uri, maxResolution) }.getOrNull()
                 if (bitmap == null) null else name to bitmap
             }
@@ -293,7 +301,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 post(R.string.error_load_image)
                 return@launch
             }
-            startFromBitmap(resolved.second, resolved.first)
+            val second = resolved.second
+            if (second is PixaDocument) {
+                install(second, projectId = null, name = resolved.first, initialLabel = R.string.history_initial)
+            } else {
+                startFromBitmap(second as Bitmap, resolved.first)
+            }
             // Despues de startFromBitmap, que pasa por install y limpia el origen.
             _state.value = _state.value.copy(sourceUri = uri, pendingPanel = openPanel)
             // Requisito del usuario: queda en Recientes solo con abrirla, aunque no se
@@ -1163,6 +1176,56 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 uri
             }
             postWithView(if (replace) R.string.export_replaced else R.string.image_saved, viewUri, options.format.mime)
+        }
+    }
+
+    /**
+     * "Guardar como": escribe en la uri elegida por el usuario (destino y nombre del selector
+     * del sistema). Con [psd] guarda un Photoshop con capas; si no, la imagen plana con las
+     * opciones de exportacion.
+     */
+    fun saveAs(
+        uri: Uri,
+        options: ExportOptions,
+        psd: Boolean,
+        onlyLayerId: String? = null,
+        cropToSelection: Boolean = false,
+    ) {
+        busy(R.string.export_title)
+        val bounds = if (cropToSelection) _state.value.selection?.bounds else null
+        val app = getApplication<Application>()
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.Default) {
+                runCatching {
+                    val out = app.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw ExportException("No se puede escribir")
+                    out.use { stream ->
+                        if (psd) {
+                            // Plantilla de texto de Photoshop: sin ella el texto sale solo como pixeles.
+                            val template = runCatching {
+                                app.assets.open("psd_text_template.bin").use { it.readBytes() }
+                            }.getOrNull()
+                            PsdWriter.write(doc, renderer, app.pixa.rasterizer, template, stream, app.cacheDir)
+                        } else {
+                            val rendered = if (onlyLayerId != null) {
+                                renderer.renderSingleLayer(doc, onlyLayerId)
+                            } else {
+                                renderer.render(doc)
+                            }
+                            val source = if (bounds != null) {
+                                BitmapUtils.crop(rendered, bounds).also { rendered.recycle() }
+                            } else rendered
+                            val prepared = Exporter.prepare(source, options)
+                            val bytes = Exporter.encode(prepared, options)
+                            if (prepared !== source) prepared.recycle()
+                            source.recycle()
+                            stream.write(bytes)
+                        }
+                    }
+                }.onFailure { Log.e("PixaSaveAs", "saveAs", it) }.isSuccess
+            }
+            idle()
+            post(if (ok) R.string.file_saved else R.string.export_failed)
         }
     }
 

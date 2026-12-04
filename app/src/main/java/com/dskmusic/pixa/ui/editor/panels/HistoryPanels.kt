@@ -55,6 +55,7 @@ import com.dskmusic.pixa.core.export.ImageInfoReader
 import com.dskmusic.pixa.core.model.PixaDocument
 import com.dskmusic.pixa.data.settings.PixaSettings
 import com.dskmusic.pixa.ui.common.EmptyState
+import com.dskmusic.pixa.ui.common.SaveAsContract
 import com.dskmusic.pixa.ui.common.IntSliderRow
 import com.dskmusic.pixa.ui.common.OptionRow
 import com.dskmusic.pixa.ui.common.TextFieldRow
@@ -248,6 +249,21 @@ fun ExportPanel(vm: EditorViewModel, state: EditorState) {
         }
     }
 
+    // "Guardar como": el selector del sistema deja elegir carpeta y nombre. El tipo MIME
+    // cambia segun el formato, asi que se usa un contrato propio en vez de CreateDocument.
+    var savePsd by remember { mutableStateOf(false) }
+    val saveAsLauncher = rememberLauncherForActivityResult(SaveAsContract()) { uri ->
+        if (uri != null) {
+            vm.saveAs(
+                uri = uri,
+                options = effective,
+                psd = savePsd,
+                onlyLayerId = state.doc.selectedLayerId.takeIf { onlyLayer },
+                cropToSelection = onlySelection && state.selection != null,
+            )
+        }
+    }
+
     Column {
         PanelHint(R.string.help_export)
         if (replaceOriginal) {
@@ -352,6 +368,22 @@ fun ExportPanel(vm: EditorViewModel, state: EditorState) {
                 Icon(Icons.Filled.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.action_export))
+            }
+            TextButton(
+                onClick = {
+                    savePsd = false
+                    saveAsLauncher.launch(effective.baseName + "." + effective.format.ext to effective.format.mime)
+                },
+            ) {
+                Text(stringResource(R.string.action_save_as))
+            }
+            TextButton(
+                onClick = {
+                    savePsd = true
+                    saveAsLauncher.launch(effective.baseName + ".psd" to "application/octet-stream")
+                },
+            ) {
+                Text(stringResource(R.string.action_save_psd))
             }
             TextButton(
                 onClick = {

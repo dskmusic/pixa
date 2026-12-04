@@ -52,3 +52,6 @@ desktop.ini
 
 # --- AÑADE AQUÍ TUS PROPIAS EXCLUSIONES (una por línea) ---
 
+
+# Play Store (guía personal, no se sube)
+playstore/

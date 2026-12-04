@@ -67,6 +67,10 @@ import com.dskmusic.pixa.ui.common.ConfirmDialog
 import com.dskmusic.pixa.ui.common.FullscreenImageDialog
 import com.dskmusic.pixa.ui.common.PixaToastHost
 import com.dskmusic.pixa.ui.common.PixaTopBar
+import com.dskmusic.pixa.ui.common.TextPromptDialog
+import com.dskmusic.pixa.ui.common.GalleryItem
+import com.dskmusic.pixa.ui.common.GallerySort
+import com.dskmusic.pixa.ui.common.ProjectGallery
 import com.dskmusic.pixa.ui.editor.EditorViewModel
 import kotlinx.coroutines.launch
 
@@ -81,6 +85,20 @@ fun WordArtScreen(
     onBack: () -> Unit,
     onOpenEditor: () -> Unit,
     vm: WordArtViewModel = viewModel(),
+) {
+    if (vm.inEditor) {
+        WordArtEditor(editor, onBack = vm::closeEditor, onOpenEditor = onOpenEditor, vm = vm)
+    } else {
+        WordArtGallery(vm, onBack)
+    }
+}
+
+@Composable
+private fun WordArtEditor(
+    editor: EditorViewModel,
+    onBack: () -> Unit,
+    onOpenEditor: () -> Unit,
+    vm: WordArtViewModel,
 ) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -97,9 +115,15 @@ fun WordArtScreen(
     var creditsDialog by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
     var confirmExit by remember { mutableStateOf(false) }
-    // Hay cambios cuando el historial tiene algun paso: se pide confirmacion al salir.
-    val dirty = historyTick >= 0 && vm.hasUndo
-    BackHandler(enabled = dirty) { confirmExit = true }
+    // Hay cambios cuando la configuracion difiere de la guardada: se ofrece guardar al salir.
+    val dirty = historyTick >= 0 && cfg != vm.savedConfig
+    // Siempre activo: atras vuelve a la galeria (o ofrece guardar si hay cambios).
+    BackHandler { if (dirty) confirmExit = true else onBack() }
+    // Dialogo de nombre al guardar un proyecto nuevo; al terminar ejecuta [afterSave].
+    var namePrompt by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val saveProject: (() -> Unit) -> Unit = { after ->
+        if (vm.isNamed) vm.saveProject(null, after) else namePrompt = after
+    }
 
     val title = stringResource(R.string.wa_title)
     val savedMsg = stringResource(R.string.wa_saved)
@@ -122,6 +146,10 @@ fun WordArtScreen(
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, null) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.px_save)) },
+                                onClick = { menu = false; saveProject {} },
+                            )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.wa_reset)) },
                                 onClick = { menu = false; vm.reset() },
@@ -224,13 +252,29 @@ fun WordArtScreen(
     }
 
     if (confirmExit) {
-        ConfirmDialog(
-            title = stringResource(R.string.wa_exit_title),
-            body = stringResource(R.string.wa_exit_body),
-            confirmText = stringResource(R.string.wa_exit_confirm),
-            dismissText = stringResource(R.string.wa_exit_stay),
-            onConfirm = { confirmExit = false; onBack() },
-            onDismiss = { confirmExit = false },
+        AlertDialog(
+            onDismissRequest = { confirmExit = false },
+            title = { Text(stringResource(R.string.px_exit_title)) },
+            text = { Text(stringResource(R.string.px_exit_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmExit = false; saveProject { onBack() } }) {
+                    Text(stringResource(R.string.px_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmExit = false; onBack() }) {
+                    Text(stringResource(R.string.action_discard))
+                }
+            },
+        )
+    }
+
+    namePrompt?.let { after ->
+        TextPromptDialog(
+            title = stringResource(R.string.px_save),
+            initial = vm.defaultProjectName(),
+            onConfirm = { namePrompt = null; vm.saveProject(it, after) },
+            onDismiss = { namePrompt = null },
         )
     }
 
@@ -292,4 +336,27 @@ fun WordArtScreen(
             confirmButton = { TextButton(onClick = { creditsDialog = false }) { Text(stringResource(R.string.action_close)) } },
         )
     }
+}
+
+@Composable
+private fun WordArtGallery(vm: WordArtViewModel, onBack: () -> Unit) {
+    val entries by vm.entries.collectAsStateWithLifecycle()
+    val items = entries.map { GalleryItem(it.id, it.name, "", it.createdAt, it.updatedAt) }
+    ProjectGallery(
+        title = stringResource(R.string.wa_title),
+        items = items,
+        thumbs = vm.galleryThumbs,
+        requestThumb = vm::requestGalleryThumb,
+        sorts = listOf(GallerySort.UPDATED, GallerySort.CREATED, GallerySort.NAME),
+        pixelated = false,
+        emptyText = stringResource(R.string.wa_gallery_empty),
+        message = vm.galleryMessage,
+        onMessageShown = { vm.galleryMessage = null },
+        onBack = onBack,
+        onNew = vm::newProject,
+        onOpen = vm::openProject,
+        onRename = vm::renameProject,
+        onDuplicate = vm::duplicateProject,
+        onDelete = vm::deleteProject,
+    )
 }

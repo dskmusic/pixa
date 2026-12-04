@@ -21,15 +21,16 @@ object Blur {
 
     /** Desenfoca una copia de [src]. [radius] en pixeles; 0 devuelve una copia. */
     fun blur(src: Bitmap, radius: Float): Bitmap {
-        val r = radius.roundToInt()
-        if (r <= 0) return BitmapUtils.mutableCopy(src)
+        // Sigma fraccionario: redondearlo a entero hacia que un radio de 0,4 px (vista previa
+        // reducida) no desenfocara nada y el de la imagen completa (4 px) si.
+        if (radius < 0.35f) return BitmapUtils.mutableCopy(src)
         val w = src.width
         val h = src.height
         if (w < 2 || h < 2) return BitmapUtils.mutableCopy(src)
         // Se lee una sola vez de [src] y se escribe en un bitmap nuevo (antes: copia + lectura).
         val pixels = IntArray(w * h)
         src.getPixels(pixels, 0, w, 0, 0, w, h)
-        blurPixels(pixels, w, h, r)
+        blurPixels(pixels, w, h, radius)
         val out = BitmapUtils.create(w, h)
         out.setPixels(pixels, 0, w, 0, 0, w, h)
         return out
@@ -43,12 +44,12 @@ object Blur {
         if (w < 2 || h < 2) return
         val pixels = IntArray(w * h)
         bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
-        blurPixels(pixels, w, h, radius)
+        blurPixels(pixels, w, h, radius.toFloat())
         bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
     }
 
     /** Nucleo del desenfoque sobre un array ARGB: lo deja modificado. */
-    private fun blurPixels(pixels: IntArray, w: Int, h: Int, radius: Int) {
+    private fun blurPixels(pixels: IntArray, w: Int, h: Int, radius: Float) {
         val n = w * h
         // Canales separados en alfa premultiplicado.
         val a = IntArray(n)
@@ -67,7 +68,7 @@ object Blur {
         }
 
         // Tres pasadas de box blur aproximan una gaussiana (teorema del limite central).
-        val radii = boxesForGauss(radius.toFloat(), 3)
+        val radii = boxesForGauss(radius, 3)
         val tmp = IntArray(n)
         for (pass in 0 until 3) {
             val rad = radii[pass]

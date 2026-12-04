@@ -1,7 +1,14 @@
 package com.dskmusic.pixa.ui.home
 
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Interests
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.AutoFixNormal
@@ -54,6 +61,7 @@ import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.GridOn
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -114,6 +122,7 @@ import com.dskmusic.pixa.data.settings.PixaSettings
 import com.dskmusic.pixa.ui.common.ConfirmDialog
 import com.dskmusic.pixa.ui.common.TextPromptDialog
 import com.dskmusic.pixa.ui.common.clipboardImage
+import com.dskmusic.pixa.ui.common.rememberDocumentPicker
 import com.dskmusic.pixa.ui.editor.EditorViewModel
 import com.dskmusic.pixa.ui.editor.panels.StockImageDialog
 import com.dskmusic.pixa.ui.nav.Routes
@@ -128,6 +137,7 @@ private data class HomeAction(
     val label: String,
     val onClick: () -> Unit,
     val sublabel: String? = null,
+    val tag: String? = null,
 )
 
 @Composable
@@ -264,8 +274,7 @@ fun HomeScreen(
                     else -> R.string.social_title to Routes.SOCIAL
                 }
                 RecoveryCard(
-                    title = stringResource(R.string.draft_title),
-                    body = stringResource(R.string.draft_body, stringResource(labelRes)),
+                                        body = stringResource(R.string.recovery_draft_body, stringResource(labelRes)),
                     onRestore = {
                         pendingDrafts = pendingDrafts - kind
                         draftStore.requestRestore(kind)
@@ -284,6 +293,12 @@ fun HomeScreen(
             // con una sola linea de texto (sin descripcion).
             // Orden 2x2 -> abrir imagen / abrir camara (fila superior), nueva imagen /
             // pegar imagen (fila inferior).
+            val pickPsd = rememberDocumentPicker(
+                arrayOf("*/*"), // el MIME del .psd varia segun el telefono; PsdReader.isPsd mira la cabecera
+            ) { uri ->
+                editor.startFromUri(uri)
+                onOpenEditor()
+            }
             val primaryActions = listOf(
                 HomeAction(
                     Icons.Filled.PhotoLibrary,
@@ -363,9 +378,9 @@ fun HomeScreen(
                     onClick = { onCreate(Routes.SOCIAL) },
                 ),
                 HomeAction(
-                    Icons.Filled.Collections,
-                    stringResource(R.string.stock_images_title),
-                    onClick = { stockDialogOpen = true },
+                    Icons.Filled.GridOn,
+                    stringResource(R.string.px_home),
+                    onClick = { onCreate(Routes.PIXEL_ART) },
                 ),
                 HomeAction(
                     Icons.Filled.ViewDay,
@@ -377,23 +392,20 @@ fun HomeScreen(
                     stringResource(R.string.create_batch),
                     onClick = { onCreate(Routes.BATCH) },
                 ),
-                // Nueva fila bajo "Imagenes stock".
                 HomeAction(
                     Icons.Filled.Cloud,
                     stringResource(R.string.home_word_art),
                     onClick = { onCreate(Routes.WORD_ART) },
                 ),
-                // Accesos directos provisionales que rellenan la fila hasta que haya
-                // herramientas propias: abren la foto elegida directamente en un panel.
                 HomeAction(
-                    Icons.Filled.AutoAwesome,
-                    stringResource(R.string.fx_title),
-                    onPickEffects,
+                    Icons.Filled.Collections,
+                    stringResource(R.string.stock_images_title),
+                    onClick = { stockDialogOpen = true },
                 ),
                 HomeAction(
-                    Icons.Filled.PhotoFilter,
-                    stringResource(R.string.filters_title),
-                    onPickFilters,
+                    Icons.Filled.Layers,
+                    stringResource(R.string.home_open_psd),
+                    onClick = pickPsd,
                 ),
             )
             ActionGrid(actions = secondaryActions, columns = 3, startIndex = 4)
@@ -489,7 +501,8 @@ fun HomeScreen(
                     if (pickedProjects.isEmpty()) {
                         // La papelera de proyectos abre la pantalla con los proyectos borrados.
                         ColumnFooter(
-                            moreEnabled = projects.isNotEmpty(),
+                            // Siempre activo: el administrador es util tambien sin proyectos.
+                            moreEnabled = true,
                             moreDescription = stringResource(R.string.home_recents_see_all),
                             onMore = { showAllProjects = true },
                             trashEnabled = true,
@@ -705,6 +718,15 @@ private fun AllRecentsDialog(
     }
 }
 
+private enum class ProjectSort { UPDATED, NAME, SIZE }
+
+private enum class ProjectOrient { ALL, LANDSCAPE, PORTRAIT, SQUARE }
+
+/** Minusculas y sin acentos, para que el buscador no distinga "Cafe" de "café". */
+private fun foldText(s: String): String =
+    java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+
 /**
  * Ventana con todos los proyectos guardados (requisito del usuario): la Home solo
  * ensena tres, aqui esta el listado completo, con el mismo menu de cada fila
@@ -720,6 +742,30 @@ private fun AllProjectsDialog(
 ) {
     var picked by remember { mutableStateOf(emptySet<String>()) }
     var confirmRemove by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var sort by remember { mutableStateOf(ProjectSort.UPDATED) }
+    var ascending by remember { mutableStateOf(false) }
+    var orient by remember { mutableStateOf(ProjectOrient.ALL) }
+
+    val shown = remember(projects, query, sort, ascending, orient) {
+        val words = foldText(query).split(' ').filter { it.isNotBlank() }
+        val cmp: Comparator<ProjectEntry> = when (sort) {
+            ProjectSort.UPDATED -> compareBy { it.updatedAt }
+            ProjectSort.NAME -> compareBy { foldText(it.name) }
+            ProjectSort.SIZE -> compareBy { it.width.toLong() * it.height }
+        }
+        projects
+            .filter { e ->
+                val n = foldText(e.name)
+                words.all { n.contains(it) } && when (orient) {
+                    ProjectOrient.ALL -> true
+                    ProjectOrient.LANDSCAPE -> e.width > e.height
+                    ProjectOrient.PORTRAIT -> e.height > e.width
+                    ProjectOrient.SQUARE -> e.width == e.height
+                }
+            }
+            .sortedWith(if (ascending) cmp else cmp.reversed())
+    }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -751,8 +797,73 @@ private fun AllProjectsDialog(
                         }
                     }
                 }
+                // Buscador dinamico, orden y filtro por orientacion.
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.px_search)) },
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.px_clear))
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+                Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val sortLabels = mapOf(
+                        ProjectSort.UPDATED to R.string.px_sort_updated,
+                        ProjectSort.NAME to R.string.px_sort_name,
+                        ProjectSort.SIZE to R.string.px_sort_size,
+                    )
+                    LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(ProjectSort.entries.toList()) { o ->
+                            FilterChip(
+                                selected = sort == o,
+                                onClick = { sort = o },
+                                label = { Text(stringResource(sortLabels.getValue(o))) },
+                            )
+                        }
+                    }
+                    IconButton(onClick = { ascending = !ascending }) {
+                        Icon(
+                            if (ascending) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
+                            contentDescription = stringResource(R.string.px_sort_direction),
+                        )
+                    }
+                }
+                val orientLabels = mapOf(
+                    ProjectOrient.ALL to R.string.home_filter_all,
+                    ProjectOrient.LANDSCAPE to R.string.home_filter_landscape,
+                    ProjectOrient.PORTRAIT to R.string.home_filter_portrait,
+                    ProjectOrient.SQUARE to R.string.home_filter_square,
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    items(ProjectOrient.entries.toList()) { o ->
+                        FilterChip(
+                            selected = orient == o,
+                            onClick = { orient = o },
+                            label = { Text(stringResource(orientLabels.getValue(o))) },
+                        )
+                    }
+                }
+                if (shown.isEmpty()) {
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Text(
+                            stringResource(if (projects.isEmpty()) R.string.home_no_projects else R.string.px_no_results),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(32.dp),
+                        )
+                    }
+                }
                 LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(projects, key = { it.id }) { entry ->
+                    items(shown, key = { it.id }) { entry ->
                         ProjectRow(
                             entry = entry,
                             thumb = vm.projectThumb(entry.id),
@@ -797,30 +908,44 @@ private fun AllProjectsDialog(
 private fun RecoveryCard(
     onRestore: () -> Unit,
     onDiscard: () -> Unit,
-    title: String = stringResource(R.string.settings_autosave),
-    body: String = stringResource(R.string.settings_autosave_sub),
+    title: String = stringResource(R.string.recovery_title),
+    body: String = stringResource(R.string.recovery_body),
 ) {
+    // Una sola fila baja: texto a la izquierda, "Continuar" y descartar a la derecha.
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(18.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-            Text(
-                body,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = onDiscard) { Text(stringResource(R.string.action_discard)) }
-                TextButton(onClick = onRestore) { Text(stringResource(R.string.action_restore)) }
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            TextButton(onClick = onRestore) { Text(stringResource(R.string.recovery_continue)) }
+            IconButton(onClick = onDiscard) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.recovery_discard),
+                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
             }
         }
     }
@@ -860,6 +985,7 @@ private fun StartAction(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.primary,
     badge: Color = MaterialTheme.colorScheme.primaryContainer,
+    tag: String? = null,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -869,6 +995,7 @@ private fun StartAction(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(16.dp),
     ) {
+        Box {
         Column(
             modifier = Modifier.padding(vertical = 14.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -898,6 +1025,20 @@ private fun StartAction(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (tag != null) {
+            // Insignia superpuesta: no altera la altura de la tarjeta respecto a sus vecinas.
+            Text(
+                tag,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 5.dp),
+            )
+        }
+        }
     }
 }
 
@@ -923,6 +1064,7 @@ private fun ActionGrid(
                         modifier = Modifier.weight(1f),
                         tint = accentFor(index).first,
                         badge = accentFor(index).second,
+                        tag = action.tag,
                         onClick = action.onClick,
                     )
                 }

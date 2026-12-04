@@ -92,6 +92,9 @@ fun SettingsScreen(
             snackbar.showSnackbar(restoreFailed)
         } else {
             repo.importMap(map)
+            // Los proyectos restaurados aparecen ya en Inicio.
+            container.projects.refresh()
+            container.recents.refresh()
             snackbar.showSnackbar(restoredOk)
         }
     }

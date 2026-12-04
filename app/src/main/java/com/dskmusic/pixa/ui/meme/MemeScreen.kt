@@ -1,6 +1,20 @@
 package com.dskmusic.pixa.ui.meme
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import com.dskmusic.pixa.ui.common.SectionTitle
 import android.graphics.Typeface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -348,27 +362,85 @@ fun MemeScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            GeneratorPreview(
-                bitmap = preview,
-                emptyText = stringResource(R.string.home_open_image),
-                contentDescription = stringResource(R.string.label_preview),
+            // ---- Vista previa: tarjeta redondeada; vacia, invita a elegir la foto.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLowest),
+            ) {
+                if (preview == null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable {
+                                if (template == null) {
+                                    pickPhoto()
+                                } else {
+                                    pickingSlot = tPhotos.indexOfFirst { it == null }.takeIf { it >= 0 } ?: slot
+                                    pickSlot()
+                                }
+                            },
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(
+                            Icons.Filled.AddPhotoAlternate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(56.dp),
+                        )
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            stringResource(R.string.meme_choose_photo),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            stringResource(R.string.home_open_image),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    GeneratorPreview(
+                        bitmap = preview,
+                        emptyText = stringResource(R.string.home_open_image),
+                        contentDescription = stringResource(R.string.label_preview),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            // ---- Panel de controles: hoja con esquinas superiores redondeadas y acciones fijas abajo.
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-            )
-            HorizontalDivider()
+            ) {
+            Column(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 8.dp),
             ) {
-                OptionRow(
-                    options = listOf<MemeTemplate?>(null) + MEME_TEMPLATES,
-                    selected = template,
-                    onSelect = { selectTemplate(it) },
-                    label = { t -> if (t == null) modeLabel else templateLabels[t.id].orEmpty() },
-                )
+                SectionTitle(stringResource(R.string.meme_format))
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(listOf<MemeTemplate?>(null) + MEME_TEMPLATES) { t ->
+                        FilterChip(
+                            selected = template == t,
+                            onClick = { selectTemplate(t) },
+                            label = { Text(if (t == null) modeLabel else templateLabels[t.id].orEmpty()) },
+                        )
+                    }
+                }
                 val tpl = template
                 if (tpl != null) {
                     TemplateControls(
@@ -391,12 +463,14 @@ fun MemeScreen(
                         onOutline = { outlineOn = it },
                     )
                 } else {
+                SectionTitle(stringResource(R.string.meme_style))
                 OptionRow(
                     options = MemeStyle.entries,
                     selected = style,
                     onSelect = { style = it },
                     label = { styleNames[it].orEmpty() },
                 )
+                SectionTitle(stringResource(R.string.meme_texts))
                 TextFieldRow(
                     label = stringResource(R.string.meme_top_text),
                     value = top,
@@ -444,14 +518,17 @@ fun MemeScreen(
                     onCheckedChange = { autofit = it },
                 )
                 }
-                HorizontalDivider()
-                GeneratorActions(
-                    vm = vm,
-                    defaultName = stringResource(R.string.meme_title),
-                    onOpenEditor = { draft.discard(); onOpenEditor() },
-                    enabled = if (template == null) photoId != null else tPhotos.any { it != null },
-                    build = build,
-                )
+            }
+            HorizontalDivider()
+            GeneratorActions(
+                vm = vm,
+                defaultName = stringResource(R.string.meme_title),
+                onOpenEditor = { draft.discard(); onOpenEditor() },
+                enabled = if (template == null) photoId != null else tPhotos.any { it != null },
+                build = build,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+            }
             }
         }
     }

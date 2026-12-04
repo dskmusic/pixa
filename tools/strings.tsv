@@ -94,6 +94,10 @@ home_new_canvas|||New canvas|||Nueva imagen
 home_new_canvas_sub|||Start from scratch|||Crear desde cero
 home_open_image|||Open image|||Abrir imagen
 home_open_image_sub|||Edit a photo|||Editar una foto
+home_open_psd|||Photoshop|||Photoshop
+action_save_as|||Save as...|||Guardar como...
+action_save_psd|||Save as PSD...|||Guardar como PSD...
+file_saved|||File saved|||Archivo guardado
 home_camera|||Open camera|||Abrir cámara
 home_camera_sub|||Capture photo|||Capturar foto
 home_paste|||Paste image|||Pegar imagen
@@ -1848,3 +1852,119 @@ wa_exit_body|||You have changes. If you leave without exporting or opening it in
 wa_exit_confirm|||Leave|||Salir
 wa_exit_stay|||Keep editing|||Seguir editando
 wa_surprise|||Surprise me (random combination)|||Sorpréndeme (combinación al azar)
+px_add|||Add|||Añadir
+px_add_color|||Add color to palette|||Añadir color a la paleta
+px_background|||Background|||Fondo
+px_bg_black|||Black|||Negro
+px_bg_transparent|||Transparent|||Transparente
+px_bg_white|||White|||Blanco
+px_brush_size|||Size %1$d|||Tamaño %1$d
+px_canvas_info|||%1$d × %2$d px|||%1$d × %2$d px
+px_checker|||Transparency checkerboard|||Tablero de transparencia
+px_clear|||Clear|||Borrar
+px_close|||Close|||Cerrar
+px_copy_name|||%1$s (copy)|||%1$s (copia)
+px_create|||Create|||Crear
+px_default_name|||Pixel art %1$d|||Pixel art %1$d
+px_delete|||Delete|||Eliminar
+px_delete_body|||"%1$s" will be deleted permanently.|||«%1$s» se eliminará definitivamente.
+px_delete_title|||Delete project?|||¿Eliminar proyecto?
+px_deselect|||Deselect|||Deseleccionar
+px_duplicate|||Duplicate|||Duplicar
+px_empty|||No Pixel Art projects yet. Tap New to start.|||Aún no hay proyectos de Pixel Art. Pulsa Nuevo para empezar.
+px_exit_body|||You have unsaved changes.|||Tienes cambios sin guardar.
+px_exit_title|||Save before leaving?|||¿Guardar antes de salir?
+px_export|||Export|||Exportar
+px_export_fail|||Could not export|||No se pudo exportar
+px_export_ok|||Exported|||Exportado
+px_export_scale|||Scale|||Escala
+px_filled|||Filled|||Relleno
+px_fit|||Fit to screen|||Ajustar a pantalla
+px_flip_h|||Flip H|||Voltear H
+px_flip_v|||Flip V|||Voltear V
+px_fmt_gif|||Animated GIF|||GIF animado
+px_fmt_png|||PNG image|||Imagen PNG
+px_fmt_sheet|||Sprite sheet|||Hoja de sprites
+px_fps|||%1$d FPS|||%1$d FPS
+px_frames|||Frames|||Fotogramas
+px_frames_count|||%1$d frames|||%1$d fotogramas
+px_grid|||Pixel grid|||Cuadrícula
+px_height|||Height|||Alto
+px_home|||Pixel Art|||Pixel Art
+px_layer_hidden|||The layer is hidden|||La capa está oculta
+px_layer_n|||Layer %1$d|||Capa %1$d
+px_layers|||Layers|||Capas
+px_limit_frames|||Frame limit reached|||Límite de fotogramas alcanzado
+px_limit_layers|||Layer limit reached|||Límite de capas alcanzado
+px_merge_down|||Merge down|||Unir abajo
+px_mirror_x|||Mirror X|||Espejo X
+px_mirror_y|||Mirror Y|||Espejo Y
+px_move_back|||Move back|||Mover atrás
+px_move_forward|||Move forward|||Mover adelante
+px_new|||New|||Nuevo
+px_new_title|||New Pixel Art|||Nuevo Pixel Art
+px_no_results|||No projects match your search|||Ningún proyecto coincide con la búsqueda
+px_onion|||Onion skin|||Papel cebolla
+px_opacity|||Opacity|||Opacidad
+px_open_error|||Could not open the project|||No se pudo abrir el proyecto
+px_output_size|||Output: %1$d × %2$d px|||Salida: %1$d × %2$d px
+px_pal_custom|||My palettes|||Mis paletas
+px_pal_from_image|||From this drawing|||Desde este dibujo
+px_pal_name|||Palette name|||Nombre de la paleta
+px_pal_save_current|||Save palette|||Guardar paleta
+px_palettes|||Palettes|||Paletas
+px_preview|||Animation preview|||Vista previa de la animación
+px_rename|||Rename|||Renombrar
+px_rename_project|||Rename project|||Renombrar proyecto
+px_round|||Round|||Redondo
+px_save|||Save|||Guardar
+px_save_as|||Save as…|||Guardar como…
+px_saved|||Project saved|||Proyecto guardado
+px_scale_real|||Real size|||Tamaño real
+px_search|||Search by name|||Buscar por nombre
+px_select_all|||Select all|||Seleccionar todo
+px_share|||Share|||Compartir
+px_size|||Canvas size|||Tamaño del lienzo
+px_sort_created|||Created|||Creación
+px_sort_direction|||Reverse order|||Invertir orden
+px_sort_name|||Name|||Nombre
+px_sort_size|||Size|||Tamaño
+px_sort_updated|||Modified|||Modificación
+px_square|||Square|||Cuadrado
+px_swap_colors|||Swap colors|||Intercambiar colores
+px_tag|||PIXEL|||PIXEL
+px_title|||Pixel Art|||Pixel Art
+px_to_gallery|||To gallery|||A la galería
+px_tool_bucket|||Bucket|||Cubo
+px_tool_dither|||Dither|||Tramado
+px_tool_eraser|||Eraser|||Borrador
+px_tool_gradient|||Gradient|||Degradado
+px_tool_line|||Line|||Línea
+px_tool_oval|||Oval|||Óvalo
+px_tool_pan|||Hand|||Mano
+px_tool_pencil|||Pencil|||Lápiz
+px_tool_picker|||Picker|||Cuentagotas
+px_tool_rect|||Rectangle|||Rectángulo
+px_tool_select|||Select|||Selección
+px_width|||Width|||Ancho
+recovery_body|||Unsaved project found|||Hay un proyecto sin guardar
+recovery_continue|||Continue|||Continuar
+recovery_discard|||Discard|||Descartar
+recovery_draft_body|||Unfinished work in %1$s|||Trabajo sin terminar en %1$s
+recovery_title|||Pick up where you left off|||Continúa donde lo dejaste
+wa_default_name|||Shape cloud %1$d|||Nube de formas %1$d
+wa_gallery_empty|||No shape cloud projects yet. Tap New to create one.|||Aún no hay proyectos de Nube de formas. Pulsa Nuevo para crear uno.
+meme_choose_photo|||Choose a photo|||Elige una foto
+meme_format|||Format|||Formato
+meme_style|||Style|||Estilo
+meme_texts|||Texts|||Textos
+px_import|||Import image|||Importar imagen
+px_import_error|||Could not load the image|||No se pudo cargar la imagen
+px_import_fit|||Fit to canvas|||Ajustar al lienzo
+px_import_fill|||Fill canvas|||Rellenar lienzo
+px_apply|||Apply|||Aplicar
+px_layer_image|||Image|||Imagen
+home_filter_all|||All|||Todos
+home_filter_landscape|||Landscape|||Horizontal
+home_filter_portrait|||Portrait|||Vertical
+home_filter_square|||Square|||Cuadrado

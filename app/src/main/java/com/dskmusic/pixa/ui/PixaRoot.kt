@@ -54,6 +54,8 @@ import com.dskmusic.pixa.ui.editor.EditorViewModel
 import com.dskmusic.pixa.ui.home.HomeScreen
 import com.dskmusic.pixa.ui.icon.IconMakerScreen
 import com.dskmusic.pixa.ui.wordart.WordArtScreen
+import com.dskmusic.pixa.ui.pixel.PixelArtScreen
+import com.dskmusic.pixa.ui.pixel.PixelViewModel
 import com.dskmusic.pixa.ui.home.NewCanvasScreen
 import com.dskmusic.pixa.ui.home.TrashScreen
 import com.dskmusic.pixa.ui.meme.MemeScreen
@@ -370,6 +372,11 @@ private fun PixaNavHost(
                 onBack = { nav.popBackStack() },
                 onOpenEditor = { nav.navigateReplacing(Routes.EDITOR) },
             )
+        }
+
+        composable(Routes.PIXEL_ART) {
+            val pixel: PixelViewModel = viewModel()
+            PixelArtScreen(pixel, onExit = { nav.popBackStack() })
         }
 
         composable(Routes.MEME) {

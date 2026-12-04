@@ -82,6 +82,18 @@ class ProjectStore(private val context: Context) {
         }
     }
 
+    /**
+     * Copia de seguridad: incorpora las fichas del indice restaurado sin perder las actuales.
+     * Solo toca el archivo; quien llama debe hacer [refresh] despues.
+     */
+    fun mergeIndexJson(text: String) {
+        val incoming = runCatching {
+            PixaFile.json.decodeFromString(ProjectIndex.serializer(), text)
+        }.getOrNull()?.entries ?: return
+        val current = readIndex().entries
+        writeIndex(ProjectIndex(current.filterNot { c -> incoming.any { it.id == c.id } } + incoming))
+    }
+
     private fun updateIndex(block: (List<ProjectEntry>) -> List<ProjectEntry>) {
         val next = block(readIndex().entries)
         writeIndex(ProjectIndex(next))

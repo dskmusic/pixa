@@ -20,6 +20,7 @@ object Routes {
     const val COLLAGE = "collage"
     const val ICON_MAKER = "icon_maker"
     const val WORD_ART = "word_art"
+    const val PIXEL_ART = "pixel_art"
 }
 
 /** Acciones de los atajos del launcher y del widget (requisito 2). */

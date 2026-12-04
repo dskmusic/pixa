@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dskmusic.pixa.core.bitmap.BitmapUtils
@@ -31,6 +33,9 @@ import com.dskmusic.pixa.core.wordart.ShapeLibrary
 import com.dskmusic.pixa.core.wordart.TextBlock
 import com.dskmusic.pixa.core.wordart.WordArtConfig
 import com.dskmusic.pixa.core.wordart.WordArtEngine
+import com.dskmusic.pixa.core.wordart.WaEntry
+import com.dskmusic.pixa.core.wordart.WordArtProjects
+import androidx.compose.ui.graphics.asImageBitmap
 import com.dskmusic.pixa.core.wordart.WordLists
 import com.dskmusic.pixa.pixa
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +75,127 @@ class WordArtViewModel(private val app: Application) : AndroidViewModel(app) {
     private val _config = MutableStateFlow(randomConfig(null))
     private val startConfig = _config.value
     val config: StateFlow<WordArtConfig> = _config.asStateFlow()
+
+    // ---------------------------------------------------------------- proyectos
+    private val projects = WordArtProjects(app.filesDir)
+    private val _entries = MutableStateFlow<List<WaEntry>>(emptyList())
+    val entries: StateFlow<List<WaEntry>> = _entries.asStateFlow()
+    val galleryThumbs = androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>()
+    private val loadingThumbs = HashSet<String>()
+
+    /** false: se ve la galeria de proyectos; true: el editor. */
+    var inEditor by androidx.compose.runtime.mutableStateOf(false)
+        private set
+    private var projectId: String? = null
+    var projectName by androidx.compose.runtime.mutableStateOf("")
+        private set
+    /** Configuracion tal como esta guardada: si difiere de la actual hay cambios sin guardar. */
+    var savedConfig by androidx.compose.runtime.mutableStateOf<WordArtConfig?>(null)
+        private set
+    var galleryMessage by androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    val isNamed: Boolean get() = projectId != null
+
+    fun refreshEntries() {
+        viewModelScope.launch { _entries.value = withContext(Dispatchers.IO) { projects.list() } }
+    }
+
+    fun requestGalleryThumb(id: String) {
+        if (galleryThumbs.containsKey(id) || !loadingThumbs.add(id)) return
+        viewModelScope.launch {
+            val bmp = withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(projects.thumbFile(id).absolutePath) }.getOrNull()
+            }
+            loadingThumbs.remove(id)
+            if (bmp != null) galleryThumbs[id] = bmp.asImageBitmap()
+        }
+    }
+
+    fun defaultProjectName(): String = app.getString(R.string.wa_default_name, _entries.value.size + 1)
+
+    /** Proyecto nuevo con una combinacion al azar, sin guardar hasta que el usuario lo pida. */
+    fun newProject() {
+        undo.clear(); redo.clear()
+        _config.value = randomConfig(pickLibShape())
+        committed = _config.value
+        savedConfig = _config.value
+        projectId = null
+        projectName = ""
+        _history.update { it + 1 }
+        inEditor = true
+    }
+
+    fun openProject(id: String) {
+        viewModelScope.launch {
+            val cfg = withContext(Dispatchers.IO) {
+                runCatching { WordArtConfig.json.decodeFromString<WordArtConfig>(projects.load(id)) }.getOrNull()
+            }
+            if (cfg == null) { galleryMessage = app.getString(R.string.px_open_error); return@launch }
+            undo.clear(); redo.clear()
+            _config.value = cfg
+            committed = cfg
+            savedConfig = cfg
+            projectId = id
+            projectName = _entries.value.firstOrNull { it.id == id }?.name.orEmpty()
+            _history.update { it + 1 }
+            inEditor = true
+        }
+    }
+
+    /** Guarda el proyecto actual; [name] solo hace falta la primera vez. */
+    fun saveProject(name: String?, then: () -> Unit = {}) {
+        val cfg = _config.value
+        val id = projectId
+        val finalName = (name?.trim()?.ifEmpty { null }) ?: projectName.ifEmpty { defaultProjectName() }
+        viewModelScope.launch {
+            val thumb = runCatching { renderFull(THUMB_SIDE) }.getOrNull()
+            val png = thumb?.let {
+                val out = java.io.ByteArrayOutputStream()
+                it.compress(Bitmap.CompressFormat.PNG, 100, out)
+                it.recycle()
+                out.toByteArray()
+            }
+            val entry = withContext(Dispatchers.IO) {
+                projects.save(id, finalName, WordArtConfig.json.encodeToString(cfg), png)
+            }
+            projectId = entry.id
+            projectName = entry.name
+            savedConfig = cfg
+            galleryThumbs.remove(entry.id)
+            galleryMessage = app.getString(R.string.px_saved)
+            refreshEntries()
+            then()
+        }
+    }
+
+    fun closeEditor() {
+        inEditor = false
+        refreshEntries()
+    }
+
+    fun renameProject(id: String, name: String) {
+        val n = name.trim().ifEmpty { return }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { projects.rename(id, n) }
+            refreshEntries()
+        }
+    }
+
+    fun duplicateProject(id: String) {
+        val src = _entries.value.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { projects.duplicate(id, app.getString(R.string.px_copy_name, src.name)) }
+            refreshEntries()
+        }
+    }
+
+    fun deleteProject(id: String) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { projects.delete(id) }
+            galleryThumbs.remove(id)
+            refreshEntries()
+        }
+    }
 
     // ---------------------------------------------------------------- historial
     private val undo = ArrayList<WordArtConfig>()
@@ -185,6 +311,7 @@ class WordArtViewModel(private val app: Application) : AndroidViewModel(app) {
     private val imageFn: (String, Int) -> Bitmap? = { p, s -> imageOf(p, s) }
 
     init {
+        refreshEntries()
         viewModelScope.launch {
             fonts.loaded.collect { fontTick.update { it + 1 } }
         }
@@ -433,6 +560,7 @@ class WordArtViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        const val THUMB_SIDE = 320
         const val PREVIEW_SIDE = 720
     }
 }

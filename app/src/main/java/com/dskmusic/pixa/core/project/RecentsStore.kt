@@ -60,6 +60,21 @@ class RecentsStore(private val context: Context) {
         list
     }
 
+    /**
+     * Copia de seguridad: incorpora los recientes restaurados sin perder los actuales.
+     * Solo toca el archivo; quien llama debe hacer [refresh] despues.
+     */
+    fun mergeIndexJson(text: String) {
+        val incoming = runCatching {
+            PixaFile.json.decodeFromString(RecentsIndex.serializer(), text)
+        }.getOrNull()?.items ?: return
+        val current = read().items
+        val merged = (current.filterNot { c -> incoming.any { it.id == c.id } } + incoming)
+            .sortedByDescending { it.openedAt }
+            .take(MAX_ITEMS)
+        write(RecentsIndex(merged))
+    }
+
     /** Copia local editable, para poder reabrir sin depender de ningun permiso externo. */
     fun sourceFile(id: String): File = File(dir, "$id.src.jpg")
 

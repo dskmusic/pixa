@@ -95,7 +95,7 @@ Las direcciones de descarga están en [`ml/src/main/assets/ai_models.json`](ml/s
 
 ## 🚀 Compilar y ejecutar
 
-**Requisitos:** un Android Studio reciente, **JDK 17** (sirve el que trae) y el **SDK de Android 35**. Móvil con Android 10 o superior.
+**Requisitos:** un Android Studio reciente, **JDK 17** (sirve el que trae) y el **SDK de Android 36**. Móvil con Android 10 o superior.
 
 ```bash
 git clone https://github.com/dskmusic/Pixa.git

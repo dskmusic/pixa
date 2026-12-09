@@ -71,7 +71,7 @@ private const val BLACK = 0xFF000000.toInt()
  * [font] es una familia de Google Fonts que el preset impone (se descarga al aplicarlo; sin
  * conexion el sistema usa la suya). [texture] rellena las letras con una textura generada.
  */
-private class TextPreset(
+internal class TextPreset(
     val nameRes: Int,
     val group: Int,
     val font: String? = null,
@@ -131,7 +131,7 @@ private val GROUPS = listOf(
     G_FUN to R.string.tpg_fun,
 )
 
-private val PRESETS: List<TextPreset> = listOf(
+internal val PRESETS: List<TextPreset> = listOf(
     // ---- Base: quitar cualquier estilo ----
     TextPreset(R.string.tp_none, G_BASE, keepColor = true) { this },
 
@@ -540,9 +540,44 @@ internal fun TextPresetsSection(
     vm: EditorViewModel,
     change: ((TextSpec) -> TextSpec) -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+    TextPresetsBrowser(
+        onPick = { preset ->
+            scope.launch {
+                val fill = preset.texture?.let { tex ->
+                    val bmp = withContext(Dispatchers.Default) { TextTextures.make(tex) }
+                    FillSpec.Image(bitmapId = vm.putBitmap(bmp))
+                }
+                change { current -> current.withPreset(preset, fill) }
+            }
+        },
+    )
+}
+
+/** Aplica un estilo sobre un texto; es lo que hace tocar un chip, en el editor o fuera de el. */
+internal fun TextSpec.withPreset(preset: TextPreset, fill: FillSpec?): TextSpec {
+    var next = clean()
+    if (preset.keepColor) next = next.copy(color = color)
+    if (preset.font != null) {
+        next = next.copy(font = FontRef(preset.font, FontRef.Source.GOOGLE))
+    }
+    next = preset.build(next)
+    if (fill != null) next = next.copy(fill = fill)
+    return next
+}
+
+/**
+ * Chips de estilos de texto con su vista previa. No sabe a que se aplican: avisa con [onPick].
+ * Lo usan el panel de texto del editor y el titulo de los documentos de "Unir fotos".
+ */
+@Composable
+internal fun TextPresetsBrowser(
+    onPick: (TextPreset) -> Unit,
+    selected: TextPreset? = null,
+    startOpen: Boolean = false,
+) {
     val context = LocalContext.current
     val fonts = remember(context) { context.pixa.fonts }
-    val scope = rememberCoroutineScope()
     val previews = remember { mutableStateMapOf<TextPreset, Bitmap>() }
     // Almacen propio para las texturas de las miniaturas: el del editor se vacia de lo que
     // el documento no referencia y reciclaria estos bitmaps.
@@ -577,26 +612,7 @@ internal fun TextPresetsSection(
         }
     }
 
-    fun apply(preset: TextPreset) {
-        scope.launch {
-            val fill = preset.texture?.let { tex ->
-                val bmp = withContext(Dispatchers.Default) { TextTextures.make(tex) }
-                FillSpec.Image(bitmapId = vm.putBitmap(bmp))
-            }
-            change { current ->
-                var next = current.clean()
-                if (preset.keepColor) next = next.copy(color = current.color)
-                if (preset.font != null) {
-                    next = next.copy(font = FontRef(preset.font, FontRef.Source.GOOGLE))
-                }
-                next = preset.build(next)
-                if (fill != null) next = next.copy(fill = fill)
-                next
-            }
-        }
-    }
-
-    var open by remember { mutableStateOf(false) }
+    var open by remember { mutableStateOf(startOpen) }
     Column(modifier = Modifier.fillMaxWidth()) {
         // Cabecera destacada: es una funcion principal y arranca plegada, asi que el
         // chevron va en un circulo de color y toda la fila tiene un fondo suave.
@@ -655,7 +671,8 @@ internal fun TextPresetsSection(
                     PresetChip(
                         label = stringResource(preset.nameRes),
                         preview = previews[preset],
-                        onClick = { apply(preset) },
+                        selected = preset == selected,
+                        onClick = { onPick(preset) },
                     )
                 }
             }
@@ -664,7 +681,7 @@ internal fun TextPresetsSection(
 }
 
 @Composable
-private fun PresetChip(label: String, preview: Bitmap?, onClick: () -> Unit) {
+private fun PresetChip(label: String, preview: Bitmap?, selected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .width(88.dp)
@@ -679,7 +696,11 @@ private fun PresetChip(label: String, preview: Bitmap?, onClick: () -> Unit) {
                 .clip(RoundedCornerShape(12.dp))
                 // Gris medio: se leen bien tanto los estilos claros como los oscuros.
                 .background(androidx.compose.ui.graphics.Color(0xFF5C6168))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)),
+                .border(
+                    if (selected) 2.dp else 1.dp,
+                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                    RoundedCornerShape(12.dp),
+                ),
             contentAlignment = Alignment.Center,
         ) {
             if (preview != null && !preview.isRecycled) {

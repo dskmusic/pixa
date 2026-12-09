@@ -95,7 +95,7 @@ Download URLs live in [`ml/src/main/assets/ai_models.json`](ml/src/main/assets) 
 
 ## 🚀 Build and run
 
-**Requirements:** a recent Android Studio, **JDK 17** (the bundled one works) and the **Android SDK 35**. Android 10+ device.
+**Requirements:** a recent Android Studio, **JDK 17** (the bundled one works) and the **Android SDK 36**. Android 10+ device.
 
 ```bash
 git clone https://github.com/dskmusic/Pixa.git

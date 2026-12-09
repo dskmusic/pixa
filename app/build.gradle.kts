@@ -32,12 +32,12 @@ val releaseKeystore: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNot
 
 android {
     namespace = "com.dskmusic.pixa"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.dskmusic.pixa"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
         resourceConfigurations += listOf("en", "es")

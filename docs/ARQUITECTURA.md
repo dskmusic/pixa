@@ -8,7 +8,7 @@ editor por lotes y más.
 - **Nombre corto en el lanzador:** Pixa
 - **Lenguaje y UI:** Kotlin + Jetpack Compose + Material 3 (tema dinámico y claro/oscuro)
 - **Arquitectura:** MVVM con corrutinas y `Flow`
-- **minSdk 29 · compileSdk 35 · targetSdk 35 · Java/Kotlin JVM target 17**
+- **minSdk 29 · compileSdk 36 · targetSdk 36 · Java/Kotlin JVM target 17**
 - **Idiomas:** español e inglés (`values/` y `values-es/`, selector dentro de la app)
 - **Sin anuncios, sin trackers, sin analíticas, sin red salvo las fuentes de Google**
 
@@ -52,7 +52,7 @@ Pixa by DSK/
 ├── settings.gradle.kts        includes :app y :ml, repositorios centralizados
 ├── build.gradle.kts           plugins declarados sin aplicar (raíz)
 ├── gradle/libs.versions.toml  catálogo de versiones (única fuente de verdad)
-├── gradle/wrapper/            wrapper de Gradle 8.9
+├── gradle/wrapper/            wrapper de Gradle 8.13
 ├── tools/
 │   ├── strings.tsv            textos ES/EN en una sola tabla
 │   └── genstrings.py          genera values/strings.xml y values-es/strings.xml
@@ -167,11 +167,11 @@ La combinación del catálogo está elegida por estabilidad probada con Android 
 
 | Pieza | Versión | Motivo |
 |---|---|---|
-| AGP | 8.7.2 | Última estable que Panda soporta sin avisos de actualización |
-| Gradle | 8.9 | La que pide AGP 8.7.x |
+| AGP | 8.12.0 | Soporta compileSdk 36 |
+| Gradle | 8.13 | La que pide AGP 8.12 |
 | Kotlin | 2.0.21 | Trae el plugin de compilador de Compose como plugin de Gradle |
 | Compose BOM | 2024.12.01 | Alineada con Kotlin 2.0.21 |
-| compileSdk / targetSdk | 35 | Android 15 |
+| compileSdk / targetSdk | 36 | Android 16 |
 | minSdk | 29 | `android.graphics.BlendMode` y `Canvas` de hardware sin rutas antiguas |
 
 > `minSdk 29` es una decisión de diseño, no una comodidad: toda la composición de capas

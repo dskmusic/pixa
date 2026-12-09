@@ -8,7 +8,7 @@ plugins {
 // que la falta de soporte en el dispositivo se resuelva aqui, sin propagar errores.
 android {
     namespace = "com.dskmusic.pixa.ml"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 29

@@ -1534,9 +1534,9 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    private fun postWithView(@StringRes textRes: Int, uri: Uri, mime: String) {
+    fun postWithView(@StringRes textRes: Int, uri: Uri, mime: String, arg: String? = null) {
         _state.value = _state.value.copy(
-            message = EditorMessage(++messageSeq, textRes, viewUri = uri, viewMime = mime),
+            message = EditorMessage(++messageSeq, textRes, arg, viewUri = uri, viewMime = mime),
         )
     }
 

@@ -695,6 +695,44 @@ stitch_match_height|||Match common height|||Ajustar a alto común
 stitch_gap|||Gap|||Separación
 stitch_reorder_hint|||Drag to reorder|||Arrastra para reordenar
 stitch_add_photos|||Add photos|||Añadir fotos
+stitch_mode_document|||Document|||Documento
+doc_orientation|||Page orientation|||Orientación de la página
+doc_paper|||Paper size|||Tamaño de papel
+paper_letter|||Letter|||Carta
+doc_align|||Alignment|||Alineación
+doc_center_h|||Center horizontally|||Centrar horizontalmente
+doc_center_v|||Center vertically|||Centrar verticalmente
+doc_bleed|||Full bleed (no margin)|||A sangre (sin margen)
+doc_margin|||Margin|||Margen
+doc_output|||Save as|||Guardar como
+doc_reduced|||Reduced to fit %1$s: page(s) %2$s|||Reducidas para caber en %1$s: página(s) %2$s
+doc_page_of|||Page %1$d of %2$d|||Página %1$d de %2$d
+doc_saved_pdf|||PDF saved to Downloads > Pixa|||PDF guardado en Descargas > Pixa
+doc_saved_images|||%1$s images saved to Gallery > Pixa|||%1$s imágenes guardadas en Galería > Pixa
+doc_exporting|||Exporting page %1$d of %2$d|||Exportando página %1$d de %2$d
+doc_limit_title|||Photo limit reached|||Límite de fotos alcanzado
+doc_limit_body|||You can add up to %1$d photos. Raise the limit to %2$d for this operation only?|||Puedes añadir hasta %1$d fotos. ¿Ampliar el límite a %2$d solo para esta operación?
+doc_limit_max|||The maximum of %1$d photos has been reached.|||Se ha alcanzado el máximo de %1$d fotos.
+doc_limit_raise|||Raise limit|||Ampliar límite
+doc_title|||Title|||Título
+doc_title_on|||Add a title|||Añadir un título
+doc_title_hint|||Title text|||Texto del título
+doc_title_header|||Repeat as header on the other pages|||Repetir como encabezado en las demás páginas
+doc_numbering|||Number pages|||Numerar páginas
+doc_title_over_first|||Over the first page|||Sobre la primera página
+doc_title_cover|||On a cover page|||En una página de portada
+doc_text_n|||Text %1$d|||Texto %1$d
+doc_add_text|||Add text|||Añadir texto
+doc_title_halign|||Title alignment|||Alineación del título
+doc_title_valign|||Cover vertical position|||Posición vertical en la portada
+doc_header_align|||Header position|||Posición del encabezado
+doc_number_align|||Page number position|||Posición del número de página
+doc_left|||Left|||Izquierda
+doc_center|||Center|||Centro
+doc_right|||Right|||Derecha
+doc_top|||Top|||Arriba
+doc_middle|||Middle|||Centro
+doc_bottom|||Bottom|||Abajo
 # Ajustes
 settings_title|||Settings|||Ajustes
 settings_appearance|||Appearance|||Apariencia

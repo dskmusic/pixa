@@ -16,6 +16,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.abs
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -169,6 +176,46 @@ fun GeneratorActions(
 }
 
 /**
+ * Deslizar de lado para cambiar de pagina: [onSwipe] recibe +1 (siguiente, dedo hacia la
+ * izquierda) o -1 (anterior).
+ *
+ * Distingue bien los gestos para convivir con el zoom, el desplazamiento y el toque:
+ *  - observa los eventos en la pasada Initial y sin consumirlos, asi que no roba nada a los
+ *    detectores de toque, pellizco o arrastre que haya en el mismo elemento;
+ *  - solo cuenta un gesto de UN dedo (si en algun momento hay dos, es un pellizco);
+ *  - tiene que ser claramente horizontal (el doble de ancho que de alto) y mas largo que
+ *    72 dp, asi que un toque o un temblor no cambian de pagina;
+ *  - [canSwipe] permite desactivarlo, p. ej. con zoom, donde arrastrar es desplazar la imagen.
+ */
+@Composable
+fun Modifier.pageSwipe(canSwipe: () -> Boolean = { true }, onSwipe: ((Int) -> Unit)?): Modifier {
+    if (onSwipe == null) return this
+    val currentSwipe by rememberUpdatedState(onSwipe)
+    val currentCan by rememberUpdatedState(canSwipe)
+    val threshold = with(LocalDensity.current) { 72.dp.toPx() }
+    return this.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var multi = false
+            var dx = 0f
+            var dy = 0f
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.changes.size > 1) multi = true
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val delta = change.positionChange()
+                dx += delta.x
+                dy += delta.y
+                if (!change.pressed) break
+            }
+            if (!multi && currentCan() && abs(dx) > threshold && abs(dx) > 2f * abs(dy)) {
+                currentSwipe(if (dx < 0f) 1 else -1)
+            }
+        }
+    }
+}
+
+/**
  * Vista previa de un generador: la imagen compuesta, encajada y centrada.
  *
  * Mientras no hay nada que ensenar (sin fotos, sin texto) se explica con [emptyText] en
@@ -180,6 +227,10 @@ fun GeneratorPreview(
     emptyText: String,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
+    /** Solo para la pantalla completa: deslizar de lado llama a esto con +1 / -1 (paginas de un documento). */
+    onSwipe: ((Int) -> Unit)? = null,
+    /** Texto fijo en la pantalla completa, p. ej. "Pagina 2 de 5". */
+    pageLabel: String? = null,
 ) {
     // Tocar la vista previa la abre a pantalla completa para verla bien sin exportar.
     var full by remember { mutableStateOf(false) }
@@ -201,7 +252,7 @@ fun GeneratorPreview(
         }
     }
     if (full && bitmap != null) {
-        FullscreenImageDialog(bitmap, contentDescription) { full = false }
+        FullscreenImageDialog(bitmap, contentDescription, onSwipe = onSwipe, pageLabel = pageLabel) { full = false }
     }
 }
 
@@ -210,9 +261,20 @@ fun GeneratorPreview(
  * dos dedos se amplia (hasta 6x) y con doble toque vuelve al encaje.
  */
 @Composable
-fun FullscreenImageDialog(bitmap: Bitmap, contentDescription: String?, onDismiss: () -> Unit) {
+fun FullscreenImageDialog(
+    bitmap: Bitmap,
+    contentDescription: String?,
+    onSwipe: ((Int) -> Unit)? = null,
+    pageLabel: String? = null,
+    onDismiss: () -> Unit,
+) {
     var scale by remember { mutableStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    // Otra pagina (otro bitmap): vuelve al encaje, no se hereda el zoom de la anterior.
+    LaunchedEffect(bitmap) {
+        scale = 1f
+        offset = Offset.Zero
+    }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -224,6 +286,8 @@ fun FullscreenImageDialog(bitmap: Bitmap, contentDescription: String?, onDismiss
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
+                    // Solo con la imagen sin ampliar: ampliada, arrastrar es desplazarla.
+                    .pageSwipe(canSwipe = { scale <= 1.02f }, onSwipe = onSwipe)
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onTap = { onDismiss() },
@@ -246,6 +310,14 @@ fun FullscreenImageDialog(bitmap: Bitmap, contentDescription: String?, onDismiss
                         translationY = offset.y,
                     ),
             )
+            if (pageLabel != null) {
+                Text(
+                    text = pageLabel,
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(16.dp),
+                )
+            }
             IconButton(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp),
